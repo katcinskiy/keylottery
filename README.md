@@ -20,6 +20,7 @@ with an adaptive attack on that audit.
 | `explore/` | post-hoc analyses and figure scripts (key pools, window-size sweep, pitch/proposal figures) |
 | `results/`, `report/` | result summaries (JSON/CSV) and figures; large per-key arrays (`.npz`) are not in the repository |
 | `proposal/` | the proposal (LaTeX source, figures, PDF; ICML 2026 template) |
+| `paper/` | the final report and the talk (LaTeX sources, figures) |
 | `PREREGISTRATION.md` | claims and pass/fail criteria, written before the runs |
 
 ## Reproduce
@@ -34,4 +35,12 @@ Environment: Python 3.12, PyTorch 2.11, transformers 5.7, datasets; numpy, scipy
 - Synthetic tests: `python -m pytest tests/test_nullstats.py`.
 - Figures: `python -m kl.figures --results results --out report/fig`, `python explore/proposal_figs.py`.
 
-Verdicts of the pre-registered claims: `report/claims.json` (C0–C9) and `report/screening.json` (S1–S7).
+Verdicts of the pre-registered claims: `report/claims.json` (C0–C9), `report/screening.json` (S1–S7) and
+`report/audit.json` (final experiments F1, F2, F4: `kl/audit.py`, `kl/audit_analyze.py`, `slurm/14_audit.sbatch`).
+Direct detection cost of audited keys: `explore/select_power_keys.py`, `slurm/16_gen_power.sbatch`, `results/power_final_*.json`.
+
+### Additions for the final report (Dec 2026)
+- `kl/audit.py`, `kl/audit_analyze.py`: 5000-key audit run and verdicts F1, F2, F4 (`report/audit.json`).
+- `explore/synthid_null.py`: SynthID-Text null and F5; `explore/gamma_sweep.py`: green-list fraction;
+  `explore/many_providers.py`: several detectors on one text; `explore/power_final.py`: measured detection cost.
+- `explore/final_figs.py`, `explore/pareto_final.py`: figures of `paper/main.tex` (report) and `paper/slides.tex` (talk).

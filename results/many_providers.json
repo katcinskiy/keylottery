@@ -1,0 +1,794 @@
+{
+ "meta": {
+  "note": "\"What if everybody watermarks?\" (Nils, pitch).  A human text is checked by M providers, each with its own random",
+  "B": 4000,
+  "Ms": [
+   1,
+   3,
+   10,
+   30
+  ]
+ },
+ "results": {
+  "news|0.01|all|M1": {
+   "mean_over_Malpha": 0.8109124999999998,
+   "p99_over_Malpha": 2.05,
+   "ideal_mean_over_Malpha": 0.8088997621099825,
+   "ideal_p99_over_Malpha": 1.0833333333333333,
+   "n": 6000,
+   "keys": 5000
+  },
+  "news|0.01|all|M3": {
+   "mean_over_Malpha": 0.7994597222222222,
+   "p99_over_Malpha": 1.3833333333333335,
+   "ideal_mean_over_Malpha": 0.8023742164699662,
+   "ideal_p99_over_Malpha": 0.9611111111111111,
+   "n": 6000,
+   "keys": 5000
+  },
+  "news|0.01|all|M10": {
+   "mean_over_Malpha": 0.7760120833333332,
+   "p99_over_Malpha": 1.0600499999999986,
+   "ideal_mean_over_Malpha": 0.7800816448796444,
+   "ideal_p99_over_Malpha": 0.8616666666666667,
+   "n": 6000,
+   "keys": 5000
+  },
+  "news|0.01|all|M30": {
+   "mean_over_Malpha": 0.7165483333333332,
+   "p99_over_Malpha": 0.8461111111111113,
+   "ideal_mean_over_Malpha": 0.7208112443912748,
+   "ideal_p99_over_Malpha": 0.7622222222222222,
+   "n": 6000,
+   "keys": 5000
+  },
+  "news|0.01|audited|M1": {
+   "mean_over_Malpha": 0.6202083333333333,
+   "p99_over_Malpha": 1.1333333333333333,
+   "ideal_mean_over_Malpha": 0.8088997621099825,
+   "ideal_p99_over_Malpha": 1.0833333333333333,
+   "n": 6000,
+   "keys": 2028
+  },
+  "news|0.01|audited|M3": {
+   "mean_over_Malpha": 0.6181361111111111,
+   "p99_over_Malpha": 0.9055555555555556,
+   "ideal_mean_over_Malpha": 0.8023742164699662,
+   "ideal_p99_over_Malpha": 0.9611111111111111,
+   "n": 6000,
+   "keys": 2028
+  },
+  "news|0.01|audited|M10": {
+   "mean_over_Malpha": 0.60364,
+   "p99_over_Malpha": 0.7499999999999999,
+   "ideal_mean_over_Malpha": 0.7800816448796444,
+   "ideal_p99_over_Malpha": 0.8616666666666667,
+   "n": 6000,
+   "keys": 2028
+  },
+  "news|0.01|audited|M30": {
+   "mean_over_Malpha": 0.56656125,
+   "p99_over_Malpha": 0.6411111111111111,
+   "ideal_mean_over_Malpha": 0.7208112443912748,
+   "ideal_p99_over_Malpha": 0.7622222222222222,
+   "n": 6000,
+   "keys": 2028
+  },
+  "news|0.01|P_any_key_above_2x": {
+   "M1": 0.008399999999999963,
+   "M3": 0.024988912703999944,
+   "M10": 0.08089488941566503,
+   "M30": 0.22358209363820536,
+   "q": 0.0084
+  },
+  "news|0.01|P_any_key_above_3x": {
+   "M1": 0.0006000000000000449,
+   "M3": 0.0017989202160001438,
+   "M10": 0.005983825892803996,
+   "M30": 0.017844273419366896,
+   "q": 0.0006
+  },
+  "news|0.001|all|M1": {
+   "mean_over_Malpha": 0.7873333333333334,
+   "p99_over_Malpha": 2.6666666666666665,
+   "ideal_mean_over_Malpha": 0.7801208063790144,
+   "ideal_p99_over_Malpha": 1.6666666666666667,
+   "n": 6000,
+   "keys": 5000
+  },
+  "news|0.001|all|M3": {
+   "mean_over_Malpha": 0.7779305555555555,
+   "p99_over_Malpha": 1.667222222222209,
+   "ideal_mean_over_Malpha": 0.7795123761639896,
+   "ideal_p99_over_Malpha": 1.2777777777777777,
+   "n": 6000,
+   "keys": 5000
+  },
+  "news|0.001|all|M10": {
+   "mean_over_Malpha": 0.7724958333333334,
+   "p99_over_Malpha": 1.2833333333333334,
+   "ideal_mean_over_Malpha": 0.77738784775222,
+   "ideal_p99_over_Malpha": 1.05,
+   "n": 6000,
+   "keys": 5000
+  },
+  "news|0.001|all|M30": {
+   "mean_over_Malpha": 0.7692722222222222,
+   "p99_over_Malpha": 1.027777777777778,
+   "ideal_mean_over_Malpha": 0.7713601891021734,
+   "ideal_p99_over_Malpha": 0.9277777777777778,
+   "n": 6000,
+   "keys": 5000
+  },
+  "news|0.001|audited|M1": {
+   "mean_over_Malpha": 0.5675416666666666,
+   "p99_over_Malpha": 1.6666666666666667,
+   "ideal_mean_over_Malpha": 0.7801208063790144,
+   "ideal_p99_over_Malpha": 1.6666666666666667,
+   "n": 6000,
+   "keys": 2325
+  },
+  "news|0.001|audited|M3": {
+   "mean_over_Malpha": 0.5673472222222222,
+   "p99_over_Malpha": 1.1111111111111112,
+   "ideal_mean_over_Malpha": 0.7795123761639896,
+   "ideal_p99_over_Malpha": 1.2777777777777777,
+   "n": 6000,
+   "keys": 2325
+  },
+  "news|0.001|audited|M10": {
+   "mean_over_Malpha": 0.5640458333333334,
+   "p99_over_Malpha": 0.8666666666666666,
+   "ideal_mean_over_Malpha": 0.77738784775222,
+   "ideal_p99_over_Malpha": 1.05,
+   "n": 6000,
+   "keys": 2325
+  },
+  "news|0.001|audited|M30": {
+   "mean_over_Malpha": 0.5587722222222222,
+   "p99_over_Malpha": 0.7111111111111111,
+   "ideal_mean_over_Malpha": 0.7713601891021734,
+   "ideal_p99_over_Malpha": 0.9277777777777778,
+   "n": 6000,
+   "keys": 2325
+  },
+  "news|0.001|P_any_key_above_2x": {
+   "M1": 0.03320000000000001,
+   "M3": 0.096329874368,
+   "M10": 0.28654527689010123,
+   "M30": 0.6368389592203321,
+   "q": 0.0332
+  },
+  "news|0.001|P_any_key_above_3x": {
+   "M1": 0.0040000000000000036,
+   "M3": 0.01195206400000004,
+   "M10": 0.039287626497189865,
+   "M30": 0.11329296784701637,
+   "q": 0.004
+  },
+  "wiki_en|0.01|all|M1": {
+   "mean_over_Malpha": 0.7901875,
+   "p99_over_Malpha": 2.183666666666659,
+   "ideal_mean_over_Malpha": 0.8065276707232893,
+   "ideal_p99_over_Malpha": 1.0833333333333333,
+   "n": 6000,
+   "keys": 5000
+  },
+  "wiki_en|0.01|all|M3": {
+   "mean_over_Malpha": 0.7942888888888889,
+   "p99_over_Malpha": 1.4889999999999972,
+   "ideal_mean_over_Malpha": 0.8000402897425689,
+   "ideal_p99_over_Malpha": 0.9555555555555556,
+   "n": 6000,
+   "keys": 5000
+  },
+  "wiki_en|0.01|all|M10": {
+   "mean_over_Malpha": 0.7682916666666668,
+   "p99_over_Malpha": 1.1050499999999988,
+   "ideal_mean_over_Malpha": 0.7778765233921425,
+   "ideal_p99_over_Malpha": 0.8599999999999999,
+   "n": 6000,
+   "keys": 5000
+  },
+  "wiki_en|0.01|all|M30": {
+   "mean_over_Malpha": 0.7132698611111112,
+   "p99_over_Malpha": 0.8633388888888888,
+   "ideal_mean_over_Malpha": 0.7189362907354709,
+   "ideal_p99_over_Malpha": 0.7605555555555555,
+   "n": 6000,
+   "keys": 5000
+  },
+  "wiki_en|0.01|audited|M1": {
+   "mean_over_Malpha": 0.5604458333333333,
+   "p99_over_Malpha": 1.1333333333333333,
+   "ideal_mean_over_Malpha": 0.8065276707232893,
+   "ideal_p99_over_Malpha": 1.0833333333333333,
+   "n": 6000,
+   "keys": 2028
+  },
+  "wiki_en|0.01|audited|M3": {
+   "mean_over_Malpha": 0.5581833333333334,
+   "p99_over_Malpha": 0.8666666666666667,
+   "ideal_mean_over_Malpha": 0.8000402897425689,
+   "ideal_p99_over_Malpha": 0.9555555555555556,
+   "n": 6000,
+   "keys": 2028
+  },
+  "wiki_en|0.01|audited|M10": {
+   "mean_over_Malpha": 0.5490741666666666,
+   "p99_over_Malpha": 0.7033333333333333,
+   "ideal_mean_over_Malpha": 0.7778765233921425,
+   "ideal_p99_over_Malpha": 0.8599999999999999,
+   "n": 6000,
+   "keys": 2028
+  },
+  "wiki_en|0.01|audited|M30": {
+   "mean_over_Malpha": 0.5162281944444445,
+   "p99_over_Malpha": 0.5938888888888889,
+   "ideal_mean_over_Malpha": 0.7189362907354709,
+   "ideal_p99_over_Malpha": 0.7605555555555555,
+   "n": 6000,
+   "keys": 2028
+  },
+  "wiki_en|0.01|P_any_key_above_2x": {
+   "M1": 0.017800000000000038,
+   "M3": 0.05245511975200012,
+   "M10": 0.16439833253363734,
+   "M30": 0.41655772516512113,
+   "q": 0.0178
+  },
+  "wiki_en|0.01|P_any_key_above_3x": {
+   "M1": 0.0013999999999999568,
+   "M3": 0.004194122743999884,
+   "M10": 0.013912128474617314,
+   "M30": 0.041158436122932796,
+   "q": 0.0014
+  },
+  "wiki_en|0.001|all|M1": {
+   "mean_over_Malpha": 0.7532083333333334,
+   "p99_over_Malpha": 2.8333333333333335,
+   "ideal_mean_over_Malpha": 0.7774533230988645,
+   "ideal_p99_over_Malpha": 1.6666666666666667,
+   "n": 6000,
+   "keys": 5000
+  },
+  "wiki_en|0.001|all|M3": {
+   "mean_over_Malpha": 0.762125,
+   "p99_over_Malpha": 1.8333333333333333,
+   "ideal_mean_over_Malpha": 0.7768490460689318,
+   "ideal_p99_over_Malpha": 1.2777777777777777,
+   "n": 6000,
+   "keys": 5000
+  },
+  "wiki_en|0.001|all|M10": {
+   "mean_over_Malpha": 0.7708,
+   "p99_over_Malpha": 1.2999999999999998,
+   "ideal_mean_over_Malpha": 0.7747390029482659,
+   "ideal_p99_over_Malpha": 1.05,
+   "n": 6000,
+   "keys": 5000
+  },
+  "wiki_en|0.001|all|M30": {
+   "mean_over_Malpha": 0.7624750000000001,
+   "p99_over_Malpha": 1.0444444444444445,
+   "ideal_mean_over_Malpha": 0.7687522981963513,
+   "ideal_p99_over_Malpha": 0.9222222222222223,
+   "n": 6000,
+   "keys": 5000
+  },
+  "wiki_en|0.001|audited|M1": {
+   "mean_over_Malpha": 0.4907916666666666,
+   "p99_over_Malpha": 1.5,
+   "ideal_mean_over_Malpha": 0.7774533230988645,
+   "ideal_p99_over_Malpha": 1.6666666666666667,
+   "n": 6000,
+   "keys": 2325
+  },
+  "wiki_en|0.001|audited|M3": {
+   "mean_over_Malpha": 0.48793055555555553,
+   "p99_over_Malpha": 1.0,
+   "ideal_mean_over_Malpha": 0.7768490460689318,
+   "ideal_p99_over_Malpha": 1.2777777777777777,
+   "n": 6000,
+   "keys": 2325
+  },
+  "wiki_en|0.001|audited|M10": {
+   "mean_over_Malpha": 0.4911291666666667,
+   "p99_over_Malpha": 0.7666666666666666,
+   "ideal_mean_over_Malpha": 0.7747390029482659,
+   "ideal_p99_over_Malpha": 1.05,
+   "n": 6000,
+   "keys": 2325
+  },
+  "wiki_en|0.001|audited|M30": {
+   "mean_over_Malpha": 0.4878305555555556,
+   "p99_over_Malpha": 0.6444444444444445,
+   "ideal_mean_over_Malpha": 0.7687522981963513,
+   "ideal_p99_over_Malpha": 0.9222222222222223,
+   "n": 6000,
+   "keys": 2325
+  },
+  "wiki_en|0.001|P_any_key_above_2x": {
+   "M1": 0.04079999999999995,
+   "M3": 0.11747399731199981,
+   "M10": 0.34068690605689034,
+   "M30": 0.7134007149161907,
+   "q": 0.0408
+  },
+  "wiki_en|0.001|P_any_key_above_3x": {
+   "M1": 0.009199999999999986,
+   "M3": 0.02734685868799991,
+   "M10": 0.08828315461697078,
+   "M30": 0.24215578912091018,
+   "q": 0.0092
+  },
+  "lists|0.01|all|M1": {
+   "mean_over_Malpha": 0.7980333333333334,
+   "p99_over_Malpha": 2.183499999999996,
+   "ideal_mean_over_Malpha": 0.798853824850887,
+   "ideal_p99_over_Malpha": 1.0833333333333333,
+   "n": 6000,
+   "keys": 5000
+  },
+  "lists|0.01|all|M3": {
+   "mean_over_Malpha": 0.7920569444444444,
+   "p99_over_Malpha": 1.4222777777777764,
+   "ideal_mean_over_Malpha": 0.7924891439326028,
+   "ideal_p99_over_Malpha": 0.9500000000000001,
+   "n": 6000,
+   "keys": 5000
+  },
+  "lists|0.01|all|M10": {
+   "mean_over_Malpha": 0.7749195833333334,
+   "p99_over_Malpha": 1.0716666666666665,
+   "ideal_mean_over_Malpha": 0.7707395823695695,
+   "ideal_p99_over_Malpha": 0.8516666666666667,
+   "n": 6000,
+   "keys": 5000
+  },
+  "lists|0.01|all|M30": {
+   "mean_over_Malpha": 0.7123050000000001,
+   "p99_over_Malpha": 0.8483444444444442,
+   "ideal_mean_over_Malpha": 0.712861797850094,
+   "ideal_p99_over_Malpha": 0.7538888888888888,
+   "n": 6000,
+   "keys": 5000
+  },
+  "lists|0.01|audited|M1": {
+   "mean_over_Malpha": 0.6042249999999999,
+   "p99_over_Malpha": 1.2501666666666629,
+   "ideal_mean_over_Malpha": 0.798853824850887,
+   "ideal_p99_over_Malpha": 1.0833333333333333,
+   "n": 6000,
+   "keys": 2028
+  },
+  "lists|0.01|audited|M3": {
+   "mean_over_Malpha": 0.6001611111111111,
+   "p99_over_Malpha": 0.9500555555555542,
+   "ideal_mean_over_Malpha": 0.7924891439326028,
+   "ideal_p99_over_Malpha": 0.9500000000000001,
+   "n": 6000,
+   "keys": 2028
+  },
+  "lists|0.01|audited|M10": {
+   "mean_over_Malpha": 0.5834041666666667,
+   "p99_over_Malpha": 0.7549999999999999,
+   "ideal_mean_over_Malpha": 0.7707395823695695,
+   "ideal_p99_over_Malpha": 0.8516666666666667,
+   "n": 6000,
+   "keys": 2028
+  },
+  "lists|0.01|audited|M30": {
+   "mean_over_Malpha": 0.55061375,
+   "p99_over_Malpha": 0.6361111111111111,
+   "ideal_mean_over_Malpha": 0.712861797850094,
+   "ideal_p99_over_Malpha": 0.7538888888888888,
+   "n": 6000,
+   "keys": 2028
+  },
+  "lists|0.01|P_any_key_above_2x": {
+   "M1": 0.010199999999999987,
+   "M3": 0.030288941207999964,
+   "M10": 0.09744329944017915,
+   "M30": 0.2647695517892734,
+   "q": 0.0102
+  },
+  "lists|0.01|P_any_key_above_3x": {
+   "M1": 0.00039999999999995595,
+   "M3": 0.001199520063999815,
+   "M10": 0.003992807674626175,
+   "M30": 0.011930659139887556,
+   "q": 0.0004
+  },
+  "lists|0.001|all|M1": {
+   "mean_over_Malpha": 0.7591666666666668,
+   "p99_over_Malpha": 2.834999999999961,
+   "ideal_mean_over_Malpha": 0.7648548668898192,
+   "ideal_p99_over_Malpha": 1.6666666666666667,
+   "n": 6000,
+   "keys": 5000
+  },
+  "lists|0.001|all|M3": {
+   "mean_over_Malpha": 0.7520416666666666,
+   "p99_over_Malpha": 1.888888888888889,
+   "ideal_mean_over_Malpha": 0.7642700130698529,
+   "ideal_p99_over_Malpha": 1.2777777777777777,
+   "n": 6000,
+   "keys": 5000
+  },
+  "lists|0.001|all|M10": {
+   "mean_over_Malpha": 0.7554125,
+   "p99_over_Malpha": 1.3666666666666667,
+   "ideal_mean_over_Malpha": 0.7622277156646873,
+   "ideal_p99_over_Malpha": 1.0333333333333332,
+   "n": 6000,
+   "keys": 5000
+  },
+  "lists|0.001|all|M30": {
+   "mean_over_Malpha": 0.7433333333333334,
+   "p99_over_Malpha": 1.0722777777777768,
+   "ideal_mean_over_Malpha": 0.7564325663431423,
+   "ideal_p99_over_Malpha": 0.9111111111111112,
+   "n": 6000,
+   "keys": 5000
+  },
+  "lists|0.001|audited|M1": {
+   "mean_over_Malpha": 0.5222916666666666,
+   "p99_over_Malpha": 1.8349999999999604,
+   "ideal_mean_over_Malpha": 0.7648548668898192,
+   "ideal_p99_over_Malpha": 1.6666666666666667,
+   "n": 6000,
+   "keys": 2325
+  },
+  "lists|0.001|audited|M3": {
+   "mean_over_Malpha": 0.5316388888888889,
+   "p99_over_Malpha": 1.3333333333333333,
+   "ideal_mean_over_Malpha": 0.7642700130698529,
+   "ideal_p99_over_Malpha": 1.2777777777777777,
+   "n": 6000,
+   "keys": 2325
+  },
+  "lists|0.001|audited|M10": {
+   "mean_over_Malpha": 0.520675,
+   "p99_over_Malpha": 0.9333333333333333,
+   "ideal_mean_over_Malpha": 0.7622277156646873,
+   "ideal_p99_over_Malpha": 1.0333333333333332,
+   "n": 6000,
+   "keys": 2325
+  },
+  "lists|0.001|audited|M30": {
+   "mean_over_Malpha": 0.5208055555555556,
+   "p99_over_Malpha": 0.7222222222222223,
+   "ideal_mean_over_Malpha": 0.7564325663431423,
+   "ideal_p99_over_Malpha": 0.9111111111111112,
+   "n": 6000,
+   "keys": 2325
+  },
+  "lists|0.001|P_any_key_above_2x": {
+   "M1": 0.03620000000000001,
+   "M3": 0.10471611792800006,
+   "M10": 0.30837733076899154,
+   "M30": 0.6691678868400258,
+   "q": 0.0362
+  },
+  "lists|0.001|P_any_key_above_3x": {
+   "M1": 0.0048000000000000265,
+   "M3": 0.014330990592000048,
+   "M10": 0.04697636020280882,
+   "M30": 0.1344124117725617,
+   "q": 0.0048
+  },
+  "code|0.01|all|M1": {
+   "mean_over_Malpha": 0.7957124999999998,
+   "p99_over_Malpha": 4.083333333333333,
+   "ideal_mean_over_Malpha": 0.7891025713146815,
+   "ideal_p99_over_Malpha": 1.0666666666666667,
+   "n": 6000,
+   "keys": 5000
+  },
+  "code|0.01|all|M3": {
+   "mean_over_Malpha": 0.8051388888888888,
+   "p99_over_Malpha": 2.533333333333333,
+   "ideal_mean_over_Malpha": 0.7828921213225353,
+   "ideal_p99_over_Malpha": 0.9388888888888889,
+   "n": 6000,
+   "keys": 5000
+  },
+  "code|0.01|all|M10": {
+   "mean_over_Malpha": 0.7682012499999998,
+   "p99_over_Malpha": 1.480016666666666,
+   "ideal_mean_over_Malpha": 0.7616634092195584,
+   "ideal_p99_over_Malpha": 0.8416666666666667,
+   "n": 6000,
+   "keys": 5000
+  },
+  "code|0.01|all|M30": {
+   "mean_over_Malpha": 0.7118838888888889,
+   "p99_over_Malpha": 1.0166722222222222,
+   "ideal_mean_over_Malpha": 0.7051231765541596,
+   "ideal_p99_over_Malpha": 0.7461111111111112,
+   "n": 6000,
+   "keys": 5000
+  },
+  "code|0.01|audited|M1": {
+   "mean_over_Malpha": 0.4951666666666666,
+   "p99_over_Malpha": 1.15,
+   "ideal_mean_over_Malpha": 0.7891025713146815,
+   "ideal_p99_over_Malpha": 1.0666666666666667,
+   "n": 6000,
+   "keys": 2028
+  },
+  "code|0.01|audited|M3": {
+   "mean_over_Malpha": 0.4830208333333334,
+   "p99_over_Malpha": 0.8333888888888876,
+   "ideal_mean_over_Malpha": 0.7828921213225353,
+   "ideal_p99_over_Malpha": 0.9388888888888889,
+   "n": 6000,
+   "keys": 2028
+  },
+  "code|0.01|audited|M10": {
+   "mean_over_Malpha": 0.4728733333333333,
+   "p99_over_Malpha": 0.655,
+   "ideal_mean_over_Malpha": 0.7616634092195584,
+   "ideal_p99_over_Malpha": 0.8416666666666667,
+   "n": 6000,
+   "keys": 2028
+  },
+  "code|0.01|audited|M30": {
+   "mean_over_Malpha": 0.4496176388888889,
+   "p99_over_Malpha": 0.5394499999999999,
+   "ideal_mean_over_Malpha": 0.7051231765541596,
+   "ideal_p99_over_Malpha": 0.7461111111111112,
+   "n": 6000,
+   "keys": 2028
+  },
+  "code|0.01|P_any_key_above_2x": {
+   "M1": 0.05559999999999998,
+   "M3": 0.15769779961599995,
+   "M10": 0.43563537475208125,
+   "M30": 0.8202456734988778,
+   "q": 0.0556
+  },
+  "code|0.01|P_any_key_above_3x": {
+   "M1": 0.0232,
+   "M3": 0.06799776716799999,
+   "M10": 0.2092184840782001,
+   "M30": 0.5054963197441775,
+   "q": 0.0232
+  },
+  "code|0.001|all|M1": {
+   "mean_over_Malpha": 0.732875,
+   "p99_over_Malpha": 5.166666666666667,
+   "ideal_mean_over_Malpha": 0.7344808764542243,
+   "ideal_p99_over_Malpha": 1.6666666666666667,
+   "n": 6000,
+   "keys": 5000
+  },
+  "code|0.001|all|M3": {
+   "mean_over_Malpha": 0.7370972222222223,
+   "p99_over_Malpha": 4.444444444444445,
+   "ideal_mean_over_Malpha": 0.7339415463712232,
+   "ideal_p99_over_Malpha": 1.222222222222222,
+   "n": 6000,
+   "keys": 5000
+  },
+  "code|0.001|all|M10": {
+   "mean_over_Malpha": 0.7346833333333334,
+   "p99_over_Malpha": 2.7501666666666624,
+   "ideal_mean_over_Malpha": 0.7320580453334169,
+   "ideal_p99_over_Malpha": 1.0,
+   "n": 6000,
+   "keys": 5000
+  },
+  "code|0.001|all|M30": {
+   "mean_over_Malpha": 0.7284138888888889,
+   "p99_over_Malpha": 1.5889999999999975,
+   "ideal_mean_over_Malpha": 0.7267120327320983,
+   "ideal_p99_over_Malpha": 0.8777777777777778,
+   "n": 6000,
+   "keys": 5000
+  },
+  "code|0.001|audited|M1": {
+   "mean_over_Malpha": 0.39683333333333326,
+   "p99_over_Malpha": 1.5,
+   "ideal_mean_over_Malpha": 0.7344808764542243,
+   "ideal_p99_over_Malpha": 1.6666666666666667,
+   "n": 6000,
+   "keys": 2325
+  },
+  "code|0.001|audited|M3": {
+   "mean_over_Malpha": 0.38616666666666666,
+   "p99_over_Malpha": 1.0,
+   "ideal_mean_over_Malpha": 0.7339415463712232,
+   "ideal_p99_over_Malpha": 1.222222222222222,
+   "n": 6000,
+   "keys": 2325
+  },
+  "code|0.001|audited|M10": {
+   "mean_over_Malpha": 0.3907583333333333,
+   "p99_over_Malpha": 0.6834999999999961,
+   "ideal_mean_over_Malpha": 0.7320580453334169,
+   "ideal_p99_over_Malpha": 1.0,
+   "n": 6000,
+   "keys": 2325
+  },
+  "code|0.001|audited|M30": {
+   "mean_over_Malpha": 0.3889833333333334,
+   "p99_over_Malpha": 0.5556111111111097,
+   "ideal_mean_over_Malpha": 0.7267120327320983,
+   "ideal_p99_over_Malpha": 0.8777777777777778,
+   "n": 6000,
+   "keys": 2325
+  },
+  "code|0.001|P_any_key_above_2x": {
+   "M1": 0.05840000000000001,
+   "M3": 0.165167496704,
+   "M10": 0.452146427036636,
+   "M30": 0.8355652906287674,
+   "q": 0.0584
+  },
+  "code|0.001|P_any_key_above_3x": {
+   "M1": 0.027200000000000002,
+   "M3": 0.07940060364800006,
+   "M10": 0.2410107595956561,
+   "M30": 0.5627731159322709,
+   "q": 0.0272
+  },
+  "wiki_ru|0.01|all|M1": {
+   "mean_over_Malpha": 0.8317666666666668,
+   "p99_over_Malpha": 10.483999999999984,
+   "ideal_mean_over_Malpha": 0.792636137315661,
+   "ideal_p99_over_Malpha": 1.0666666666666667,
+   "n": 6000,
+   "keys": 5000
+  },
+  "wiki_ru|0.01|all|M3": {
+   "mean_over_Malpha": 0.7978541666666668,
+   "p99_over_Malpha": 5.411944444444425,
+   "ideal_mean_over_Malpha": 0.7863700165581355,
+   "ideal_p99_over_Malpha": 0.9444444444444444,
+   "n": 6000,
+   "keys": 5000
+  },
+  "wiki_ru|0.01|all|M10": {
+   "mean_over_Malpha": 0.7763062500000001,
+   "p99_over_Malpha": 3.09348333333333,
+   "ideal_mean_over_Malpha": 0.7649532736758013,
+   "ideal_p99_over_Malpha": 0.845,
+   "n": 6000,
+   "keys": 5000
+  },
+  "wiki_ru|0.01|all|M30": {
+   "mean_over_Malpha": 0.70920375,
+   "p99_over_Malpha": 1.6511166666666666,
+   "ideal_mean_over_Malpha": 0.7079299728976404,
+   "ideal_p99_over_Malpha": 0.7488888888888888,
+   "n": 6000,
+   "keys": 5000
+  },
+  "wiki_ru|0.01|audited|M1": {
+   "mean_over_Malpha": 0.1930375,
+   "p99_over_Malpha": 1.2501666666666629,
+   "ideal_mean_over_Malpha": 0.792636137315661,
+   "ideal_p99_over_Malpha": 1.0666666666666667,
+   "n": 6000,
+   "keys": 2028
+  },
+  "wiki_ru|0.01|audited|M3": {
+   "mean_over_Malpha": 0.19069722222222227,
+   "p99_over_Malpha": 0.7667222222222209,
+   "ideal_mean_over_Malpha": 0.7863700165581355,
+   "ideal_p99_over_Malpha": 0.9444444444444444,
+   "n": 6000,
+   "keys": 2028
+  },
+  "wiki_ru|0.01|audited|M10": {
+   "mean_over_Malpha": 0.19020916666666665,
+   "p99_over_Malpha": 0.45166666666666666,
+   "ideal_mean_over_Malpha": 0.7649532736758013,
+   "ideal_p99_over_Malpha": 0.845,
+   "n": 6000,
+   "keys": 2028
+  },
+  "wiki_ru|0.01|audited|M30": {
+   "mean_over_Malpha": 0.1881776388888889,
+   "p99_over_Malpha": 0.3233388888888888,
+   "ideal_mean_over_Malpha": 0.7079299728976404,
+   "ideal_p99_over_Malpha": 0.7488888888888888,
+   "n": 6000,
+   "keys": 2028
+  },
+  "wiki_ru|0.01|P_any_key_above_2x": {
+   "M1": 0.07220000000000004,
+   "M3": 0.20133784704800006,
+   "M10": 0.5273456253838424,
+   "M30": 0.8944079927964428,
+   "q": 0.0722
+  },
+  "wiki_ru|0.01|P_any_key_above_3x": {
+   "M1": 0.05400000000000005,
+   "M3": 0.1534094640000001,
+   "M10": 0.42600069835094534,
+   "M30": 0.8108814662687883,
+   "q": 0.054
+  },
+  "wiki_ru|0.001|all|M1": {
+   "mean_over_Malpha": 0.6565416666666667,
+   "p99_over_Malpha": 11.5,
+   "ideal_mean_over_Malpha": 0.7357336840320139,
+   "ideal_p99_over_Malpha": 1.6666666666666667,
+   "n": 6000,
+   "keys": 5000
+  },
+  "wiki_ru|0.001|all|M3": {
+   "mean_over_Malpha": 0.7420694444444444,
+   "p99_over_Malpha": 8.88888888888889,
+   "ideal_mean_over_Malpha": 0.7351925127300577,
+   "ideal_p99_over_Malpha": 1.222222222222222,
+   "n": 6000,
+   "keys": 5000
+  },
+  "wiki_ru|0.001|all|M10": {
+   "mean_over_Malpha": 0.7764416666666668,
+   "p99_over_Malpha": 5.31749999999998,
+   "ideal_mean_over_Malpha": 0.7333025887095501,
+   "ideal_p99_over_Malpha": 1.0,
+   "n": 6000,
+   "keys": 5000
+  },
+  "wiki_ru|0.001|all|M30": {
+   "mean_over_Malpha": 0.7290625,
+   "p99_over_Malpha": 2.9389444444444432,
+   "ideal_mean_over_Malpha": 0.7279384058691774,
+   "ideal_p99_over_Malpha": 0.8777777777777778,
+   "n": 6000,
+   "keys": 5000
+  },
+  "wiki_ru|0.001|audited|M1": {
+   "mean_over_Malpha": 0.12970833333333334,
+   "p99_over_Malpha": 1.6666666666666667,
+   "ideal_mean_over_Malpha": 0.7357336840320139,
+   "ideal_p99_over_Malpha": 1.6666666666666667,
+   "n": 6000,
+   "keys": 2325
+  },
+  "wiki_ru|0.001|audited|M3": {
+   "mean_over_Malpha": 0.1357638888888889,
+   "p99_over_Malpha": 0.9444444444444445,
+   "ideal_mean_over_Malpha": 0.7351925127300577,
+   "ideal_p99_over_Malpha": 1.222222222222222,
+   "n": 6000,
+   "keys": 2325
+  },
+  "wiki_ru|0.001|audited|M10": {
+   "mean_over_Malpha": 0.13510416666666666,
+   "p99_over_Malpha": 0.5,
+   "ideal_mean_over_Malpha": 0.7333025887095501,
+   "ideal_p99_over_Malpha": 1.0,
+   "n": 6000,
+   "keys": 2325
+  },
+  "wiki_ru|0.001|audited|M30": {
+   "mean_over_Malpha": 0.13256527777777777,
+   "p99_over_Malpha": 0.32222222222222224,
+   "ideal_mean_over_Malpha": 0.7279384058691774,
+   "ideal_p99_over_Malpha": 0.8777777777777778,
+   "n": 6000,
+   "keys": 2325
+  },
+  "wiki_ru|0.001|P_any_key_above_2x": {
+   "M1": 0.04379999999999995,
+   "M3": 0.12572870767199984,
+   "M10": 0.36101981079951384,
+   "M30": 0.7391071477440518,
+   "q": 0.0438
+  },
+  "wiki_ru|0.001|P_any_key_above_3x": {
+   "M1": 0.032200000000000006,
+   "M3": 0.09352286624799999,
+   "M10": 0.2791312854133754,
+   "M30": 0.6253993443428216,
+   "q": 0.0322
+  }
+ }
+}

@@ -12,6 +12,7 @@
 !/proposal/
 !/results/
 !/report/
+!/paper/
 
 __pycache__/
 *.pyc
@@ -30,3 +31,15 @@ __pycache__/
 /report/*.md
 /report/*.ipynb
 /report/*.txt
+
+/paper/*.aux
+/paper/*.log
+/paper/*.out
+/paper/*.bbl
+/paper/*.blg
+/paper/*.nav
+/paper/*.snm
+/paper/*.toc
+/results/audit_smoke/
+/paper/*.fdb_latexmk
+/paper/*.fls

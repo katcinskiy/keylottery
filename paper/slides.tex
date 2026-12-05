@@ -1,0 +1,181 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\scriptsize\insertframenumber\,/\,\inserttotalframenumber\hspace{2mm}\vspace{2mm}}
+\definecolor{navy}{HTML}{14213D}
+\definecolor{ink}{HTML}{3B4556}
+\definecolor{accent}{HTML}{D9622B}
+\definecolor{blue}{HTML}{2F6DB5}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{title}{fg=navy}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\newcommand{\hl}[1]{\textcolor{accent}{\textbf{#1}}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\tbd}[1]{\textcolor{red}{#1}}
+
+\title{Audit the Deployed Key, Not the Scheme}
+\subtitle{Per-key false positives of LLM text watermarks}
+\author{Alexander Yukhimchuk}
+\institute{ML8502 Machine Learning Security $\cdot$ MBZUAI}
+\date{8 December 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \centering\small Code and pre-registration: \texttt{github.com/katcinskiy/keylottery}
+\end{frame}
+
+\begin{frame}{The promise is about a random key. You get one key.}
+  \begin{itemize}
+    \item KGW watermark: secret key $k$ colours each (previous token, token) pair green with prob.\ $\gamma=\tfrac14$; a text with too many green pairs is flagged.
+    \item Guarantee: for every human text $x$, $\Pr_{\hl{k}}[\text{flag}]\le\alpha$. Averaged over keys.
+    \item A provider draws the key \hl{once}. A user faces $\mathrm{FPR}(k)=\Pr_{x}[\text{flag}_k(x)]$ for that key.
+    \item Example: a university checks $10^5$ student submissions at $\alpha=10^{-3}$. Promised: 100 false accusations. Under the 1-in-100 key on code: \hl{about 570}.
+  \end{itemize}
+  \vspace{2mm}
+  \small Detectors are deployed now: SynthID-Text in Gemini, a variant for Claude; EU AI Act Art.\ 50(2) applies from Aug 2026.
+\end{frame}
+
+\begin{frame}{The key lottery}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth]{figs/fig_lottery.pdf}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \small
+      1000 keys, 6000 unseen human texts per domain, Three Bricks scoring (each pair once), exact test, $\alpha=10^{-3}$.
+      \begin{itemize}
+        \item Mean over keys: $0.6$--$0.8\,\alpha$. \textcolor{blue}{OK.}
+        \item 1-in-100 key: \hl{2.7--3.0$\times$} English, \hl{5.7$\times$} code, \hl{9.9$\times$} Russian.
+        \item Ideal keys: 1.7$\times$. Worst key: 65$\times$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Why: frequent pairs have one colour in every document}
+  \begin{itemize}
+    \item ``\texttt{.\,The}'' is in 28\% of news texts. Under a fixed key it is green in all of them or in none.
+    \item Exact formula for the spread over keys of the corpus-mean $z$:
+      \[ \mathrm{Var}_k\,\bar z=\textstyle\sum_u a_u^2,\qquad a_u=\frac1n\sum_x \frac{\mathbf 1[u\in x]}{\sqrt{T_x}} \]
+      (plus a small correction for fixed-size green lists). Independent texts would give $1/n$.
+    \item Matches measurement in \hl{203 of 210} cells (7 deviations expected by chance).
+    \item Our first fix, \emph{masking frequent pairs}, cuts the variance 17--27$\times$ but does \hl{not} remove the lottery: templates (licence headers, list stubs) are not in the public reference text.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Window size is the main parameter}
+  \centering\small
+  1-in-100 key FPR$/\alpha$ at $\alpha=10^{-2}$, 6000 unseen texts per domain (ideal keys: 1.0--1.3)
+  \vspace{1mm}
+
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    & News & Wiki & Lists & Code & Russian \\
+    \midrule
+    Unigram, $h=0$ & 4.8 & 4.6 & 3.7 & 5.9 & 18 \\
+    KGW $h=1$ (our runs) & 2.0 & 2.2 & 2.0 & 4.0 & 12 \\
+    KGW $h=4$ & \textcolor{blue}{1.0} & \textcolor{blue}{1.1} & \textcolor{blue}{1.2} & \hl{3.1} & \hl{10} \\
+    KGW $h=8$ & \textcolor{blue}{1.3} & \textcolor{blue}{1.3} & \textcolor{blue}{1.3} & \hl{2.4} & \hl{8.5} \\
+    SelfHash, 4 tokens & 2.5 & 2.5 & 2.3 & 3.7 & 14 \\
+    SynthID-Text, $m=30$ & \textcolor{blue}{1.3} & \textcolor{blue}{1.3} & \textcolor{blue}{1.4} & \hl{3.3} & \hl{15} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{2mm}
+  \begin{itemize}
+    \item A pair is shared across texts only if the whole $(h{+}1)$-gram repeats: long windows protect prose, not code or templates.
+    \item SynthID-Text behaves like a 4-token window: fine on prose, not on code or Russian (worst key $184\alpha$ at $10^{-3}$). Anchored schemes behave like $h=1$.
+    \item Green-list fraction $\gamma\in\{0.1,0.25,0.5\}$: almost no change. Bias $\delta$ does not enter the FPR.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Audit: predict a key's FPR from public text}
+  \small
+  $F$ = pairs frequent in public reference text; their colours under $k$ are known to the provider. Rest of the pairs: fresh coins.
+  \[ \hat F(k)=\mathbb E_x\Pr\!\big(\Bin(T^R_x,\gamma)\ge c_\alpha(T_x)-S^F_x(k)\big) \]
+  \vspace{-2mm}
+  \centering
+  \includegraphics[width=0.95\linewidth]{figs/fig_audit.pdf}
+
+  \raggedright
+  5000 fresh keys vs.\ counted FPR on unseen text: Spearman \hl{0.83--0.94}; pooled flags within $|z|\le1.5$ down to $\alpha=10^{-5}$. \textcolor{blue}{Pre-registered test passed.}
+\end{frame}
+
+\begin{frame}{Defence: deploy only keys with $\hat F_d\le\alpha$ in every domain}
+  \centering
+  \includegraphics[width=0.95\linewidth]{figs/fig_defence.pdf}
+  \raggedright\small
+  \begin{itemize}
+    \item $\alpha=10^{-3}$: keeps 46\% of keys (1.1 bits). 1-in-100 key \hl{1.5--1.67$\times$} = ideal, in all 5 domains (was 2.7--10.2$\times$). Worst key on Russian: 621$\times\to$13$\times$.
+    \item $\alpha=10^{-2}$: \hl{fails our own criterion} (1.17$\times$ vs ideal 1.08; Russian 3.5$\times$). Threshold should be the test's realised level $\alpha_D$: then 0.93--1.0$\times$ on English and code.
+    \item Russian: templates not in the reference text $\Rightarrow$ audit cannot see them.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Attacking the audited keys}
+  \small
+  Adversary knows scheme, audit rule, public corpora; not the key. Goal: get human text flagged. 2500 adversary keys, 2500 victim keys; framing rate$/\alpha$ at $\alpha=10^{-3}$ unless noted.
+  \vspace{2mm}
+
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    attack & random keys & audited keys \\
+    \midrule
+    A1: unaudited domain (code, $\alpha=10^{-2}$) & 4.15$\times$ & 4.25$\times$ \hl{(breaks it)} \\
+    A2: stolen colours of top $10^4$ pairs & 16--37$\times$ & \textcolor{blue}{8--17$\times$} \\
+    A3: texts selected against the audit rule & 0.75--0.82$\times$ & \textcolor{blue}{0.13--0.65$\times$} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{2mm}
+
+  \raggedright
+  \begin{itemize}
+    \item Audited keys are \hl{never easier to frame} (15/15 cells, $p\ge0.88$).
+    \item Stealing frames people with any key; the audit halves it on code and cuts it $\sim5\times$ on Russian.
+    \item Fix for A1: domain classifier, stricter level for unknown text (not built).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{What if everybody watermarks?}
+  \small
+  One human text, checked by $M$ providers with independent keys; one detector firing is enough.
+  \vspace{1mm}
+  \begin{itemize}
+    \item On average the union FPR is $\approx M\alpha$, as promised.
+    \item But someone's key is unlucky. Probability that at least one of $M$ keys flags $>3\alpha$ ($\alpha=10^{-3}$):
+  \end{itemize}
+  \centering
+  \begin{tabular}{lccc}
+    \toprule
+    & $M=1$ & $M=10$ & $M=30$ \\
+    \midrule
+    English & 0.4--0.9\% & 4--9\% & 11--24\% \\
+    Code & 2.7\% & \hl{24\%} & \hl{56\%} \\
+    Russian & 3.2\% & \hl{28\%} & \hl{63\%} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{1mm}
+
+  \raggedright
+  Groups of audited keys stay below the ideal union level in every domain.
+\end{frame}
+
+\begin{frame}{Takeaways}
+  \begin{itemize}
+    \item The false-positive guarantee holds for keys on average. The deployed key can be \hl{3--10$\times$} worse.
+    \item \hl{Window size} decides who is exposed: 4 tokens fix English prose, not code, Russian, or anchored schemes. $\gamma$ hardly matters.
+    \item The spread is \hl{predictable} from public text before deployment; audited keys reach the ideal level at $\alpha=10^{-3}$ and are not easier to attack.
+    \item Failed, and reported: masking, the $\alpha=10^{-2}$ threshold, unaudited domains.
+    \item With many providers, the worst deployed key decides the risk. Ask for an audit of the deployed key, not only the scheme's guarantee.
+  \end{itemize}
+\end{frame}
+
+\end{document}

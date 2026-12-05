@@ -1,0 +1,323 @@
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage[preprint]{icml2026}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage{xcolor}
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+
+\newcommand{\FPR}{\mathrm{FPR}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\tbd}[1]{\textcolor{red}{#1}}
+\newcommand{\codelink}{\url{https://github.com/katcinskiy/keylottery}}
+
+\icmltitlerunning{Audit the Deployed Key, Not the Scheme}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Audit the Deployed Key, Not the Scheme:\\
+    Per-Key False Positives of LLM Text Watermarks}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Alexander Yukhimchuk}{mbzuai}
+  \end{icmlauthorlist}
+  \icmlaffiliation{mbzuai}{Mohamed bin Zayed University of Artificial Intelligence. ML8502 final project report}
+  \icmlcorrespondingauthor{Alexander Yukhimchuk}{alexander.yukhimchuk@mbzuai.ac.ae}
+
+  \icmlkeywords{watermarking, false positives, LLM, hypothesis testing}
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+A keyed LLM watermark promises a false-positive rate $\alpha$ on human text, but the promise is an average over a random key. A deployed detector uses one key. We measure how much the false-positive rate (FPR) of that one key can differ from $\alpha$. For KGW with a one-token window and Three Bricks scoring, the FPR averaged over 1000 keys stays below $\alpha=10^{-3}$, yet the 1-in-100 key flags 2.7--3.0$\times$ the promised rate on English text, 5.7$\times$ on Python code and 9.9$\times$ on Russian Wikipedia, against 1.7$\times$ for ideal keys. A short formula predicts the spread between keys from the text alone: frequent (context, token) pairs get the same colour in every document, so one key shifts a whole domain. The window size is the parameter that matters. A full hash of a 4-token window removes the effect on English prose, but not on code or Russian, not in the anchored KGW variants; SynthID-Text behaves like a 4-token window (3.3$\times$ on code, 15$\times$ on Russian at $\alpha=10^{-2}$), and the green-list fraction hardly matters. We turn the formula into an audit that predicts a candidate key's FPR from public text, and a defence that deploys only keys that pass. On 5000 fresh keys and unseen text the prediction tracks the counted FPR (Spearman 0.83--0.94), and at $\alpha=10^{-3}$ the deployed keys reach the ideal level in all five domains; at $\alpha=10^{-2}$ the rule as pre-registered is slightly too loose and fails our criterion. Audited keys are not easier to frame with stolen colours or with text selected against the public audit rule, but text from an unaudited domain still breaks the defence. With many providers, the chance that some deployed key is unlucky grows quickly: among 10 random keys, one flags more than $3\alpha$ on code with probability 24\%. Code: \codelink.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Text watermarks for language models are now deployed. SynthID-Text marks Gemini responses \citep{dathathri2024scalable}, Anthropic says it marks Claude with a variant of it \citep{anthropic2026watermark}, and Article 50(2) of the EU AI Act requires machine-readable marking of generated text from August 2026. The most visible use of a detector is to decide whether a given text was written by a person. A false positive then means a false accusation, for example of a student.
+
+Keyed schemes such as KGW \citep{kirchenbauer2023watermark} come with a clean guarantee: for every fixed human text $x$, $\Pr_k[\mathsf{Det}_k(x)=1]\le\alpha$, where the probability is over the secret key $k$ \citep{fernandez2023three,zhao2025sok}. A provider, however, draws the key once. The rate a user experiences is $\FPR(k)=\Pr_{x\sim D}[\mathsf{Det}_k(x)=1]$ for that fixed $k$, and the guarantee only bounds its mean, $\E_k\FPR(k)\le\alpha$. We call the spread of $\FPR(k)$ over keys the \emph{key lottery}.
+
+The lottery is not a small-sample artefact. Three Bricks scoring \citep{fernandez2023three} counts each distinct (context, token) pair of a text once, which removes repeats inside a text. It does not remove repeats across texts. A pair such as ``\texttt{.\,The}'' appears in 28\% of news articles and has the same colour in all of them. A key that happens to colour a few such pairs green moves every text of the domain towards the threshold at once.
+
+\textbf{Contributions.}
+\begin{itemize}
+\setlength\itemsep{1pt}
+\item \emph{Measurement} (\cref{sec:lottery}). On five human-text domains, 1000 keys and 6000 unseen texts per domain, the 1-in-100 key exceeds the ideal-key level in every domain, and the worst key reaches 65$\times$.
+\item \emph{Theory} (\cref{sec:lottery}). The variance over keys of the corpus-mean $z$ score has a closed form in the pair frequencies of the text. It matches measurement in 203 of 210 cells.
+\item \emph{Window size and scheme} (\cref{sec:window}). From a fixed green list ($h=0$) to an 8-token window, for KGW's anchored variants, for SynthID-Text and for three green-list fractions. A full hash of a 3--4 token window removes the lottery on English prose; it remains on code and Russian; the anchored variants keep it at the one-token level; $\gamma$ barely matters.
+\item \emph{Audit and defence} (\cref{sec:audit,sec:defence}). A semi-analytic prediction of a key's FPR from public text, and a rule that deploys only keys whose prediction is below $\alpha$. We test both on 5000 fresh keys with criteria fixed before the runs.
+\item \emph{Attacks} (\cref{sec:attacks}). Three ways to frame human text against an audited key: text from an uncovered domain, stolen colours, and selection that exploits the public audit rule.
+\item \emph{Many providers} (\cref{sec:many}). How the lottery compounds when one text is checked by several detectors.
+\end{itemize}
+Every claim was pre-registered with pass/fail criteria before the corresponding run (\cref{app:prereg}). Several of our own hypotheses failed, and we report them.
+
+\section{Setup and threat model}
+\label{sec:setup}
+
+\textbf{Scheme and test.} KGW colours each token green or red with a pseudo-random function of the key $k$ and a window of the previous $h$ tokens; a fraction $\gamma=0.25$ of the vocabulary is green in every window. We use the transformers implementation with its default \texttt{lefthash} seeding (the green list of a window is a permutation seeded by $k$ times the previous token) and the OPT tokenizer \citep{zhang2022opt}, $V=50272$. Unless stated otherwise $h=1$: the green list depends on the previous token only. This is the transformers default, and the most exposed setting; \cref{sec:window} varies it. A text is cut to 200 scored tokens. Scoring follows Three Bricks: a text has $T_x$ distinct (window, token) pairs and $G_x$ green ones; it is flagged when $G_x\ge c_\alpha(T_x)$, the smallest count with $\Pr[\Bin(T_x,\gamma)\ge c]\le\alpha$. Because the test is discrete, its realised level $\alpha_D$ on a corpus is $0.6$--$0.8\,\alpha$. Our code reproduces the transformers green lists and detector $z$ scores exactly (\cref{app:prereg}, C0).
+
+\textbf{Human text.} Five domains from public sources: C4 news, English Wikipedia, Wikipedia ``List of'' pages, Python files from CodeParrot, and Russian Wikipedia. For each domain we use a public reference set (3000 texts), an evaluation set E1 (6000 texts) and an unseen set E2 (6000 texts) built later from far-away parts of the same sources, with no 204-token window shared with E1 or the reference set.
+
+\textbf{Metric.} For a set of keys we report the FPR of the 1-in-100 key (99th percentile over keys) divided by $\alpha$. The target is the level that ideal keys would reach with the same $n$ texts: $L(n,\alpha)$, the 99th percentile of $\Bin(n,\alpha_D)/(n\alpha)$, which is 1.67 per domain at $n=6000$, $\alpha=10^{-3}$, and 1.32 at $\alpha=10^{-2}$. Detection is the true-positive rate (TPR) on OPT-1.3B text watermarked with bias $\delta$, at the promised $\alpha$, clean or with 20\% of tokens replaced.
+
+\textbf{Threat model.} The defender is a provider with one secret key, public reference corpora and the audit of \cref{sec:audit}. The adversary wants to \emph{frame} a human: get human-written text flagged under the deployed key. Following Kerckhoffs, it knows the scheme, the audit rule and the reference corpora, but not the key. It can query the watermarked model but not the detector. Removing the watermark is out of scope. We consider three routes, tested in \cref{sec:attacks}: (A1) human text from a domain the audit did not cover; (A2) text dense in green pairs learned from model outputs (watermark stealing, \citealp{jovanovic2024stealing}); (A3) text selected, without queries, to be flagged often under keys that pass the public audit.
+
+\section{The key lottery}
+\label{sec:lottery}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figs/fig_lottery.pdf}
+  \vspace{-6mm}
+  \caption{Per-key FPR of Three Bricks scoring ($h=1$) for 1000 fresh keys, ranked from worst, on 6000 unseen texts per domain, $\alpha=10^{-3}$. Dashed: the 1-in-100 key. Gray: 95\% band of ideal keys.}
+  \label{fig:lottery}
+  \vspace{-3mm}
+\end{figure}
+
+\cref{fig:lottery} shows per-key FPR on E2 for 1000 fresh keys. Averaged over keys, the FPR is $0.61$--$0.78\,\alpha$, so the promise holds. The 1-in-100 key flags 2.7$\times$ the promised rate on news, 3.0$\times$ on English Wikipedia, 2.7$\times$ on lists, 5.7$\times$ on code (95\% CI over keys 3.3--8.8) and 9.9$\times$ on Russian Wikipedia (6.0--34). The worst key flags 65$\times$ on Russian; on code the worst key, 64.7$\times$, is one key colouring a cluster of Apache licence headers green. Per-key flag counts are overdispersed in every domain: the index of dispersion at $\alpha=10^{-2}$ is 11--43 on English and code and 340 on Russian, where ideal keys give 1. Scoring all tokens instead of distinct pairs is far worse (452$\times$ for the 1-in-100 key), which is why we start from Three Bricks.
+
+Two caveats. OPT splits Cyrillic into byte-level pieces, so Russian text has few distinct pairs and many of them are shared; re-tokenized with Qwen2.5 at equal $T$, the 1-in-100 key drops from 4.2$\times$ to about 2$\times$. And over a third of our unseen Russian texts are templated village stubs. The lottery also appears on unwatermarked OPT-1.3B output (key-to-key standard deviation of the mean $z$ 0.16, $p\approx10^{-29}$), and with an idealised hash in place of the transformers RNG (C8), so it is not an artefact of either.
+
+\textbf{Why keys differ.} For $n$ texts let $A_{xu}=1$ if pair $u$ occurs in text $x$, $z_x=(G_x-\gamma T_x)/\sqrt{\gamma(1-\gamma)T_x}$, $\bar z=\frac1n\sum_x z_x$ and $a_u=\frac1n\sum_x A_{xu}/\sqrt{T_x}$.
+\begin{proposition}
+\label{prop:var}
+If each window's green list is a uniformly random set of $\gamma V$ tokens, independently across windows, then $\E_k\bar z=0$ and
+$\Var_k\bar z=\big(V\sum_u a_u^2-\sum_c S_c^2\big)/(V-1)$, where $S_c$ sums $a_u$ over the pairs with window $c$. For i.i.d.\ Bernoulli$(\gamma)$ colours, $\Var_k\bar z=\sum_u a_u^2$.
+\end{proposition}
+A pair in a fraction $p_u$ of texts contributes about $p_u^2/T$, so a few frequent pairs carry most of the variance; with independent texts the variance would be $1/n$. The formula matches the measured variance in 203 of 210 (domain, rule, $h$, hash) cells, with 7.1 deviations expected by chance at the 95\% level (C3). The i.i.d.\ form, which we pre-registered first, fails at $h=0$, where all tuples share one permutation.
+
+\textbf{Masking frequent pairs does not remove it.} Our first fix was to skip pairs that occur in more than 1\% of public reference texts. This cuts $\Var_k\bar z$ 17--27$\times$ on English and code, but the dispersion stays significant in all ten cells and the 1-in-100 key at $\alpha=10^{-3}$ is still 5.2$\times$ on Russian (C5, refuted). The residual lottery comes from templated clusters (MeSH codes, highway lists, vim headers, Django migrations) that the public reference set does not contain.
+
+\section{Window size, scheme and green-list size}
+\label{sec:window}
+
+The window size decides which texts share coins, so it is the first parameter to check. \cref{prop:var} holds for any window; only the set of shared pairs changes. With a full hash of the last $h$ tokens, a pair is shared across texts only if the whole $(h{+}1)$-gram repeats. \cref{tab:window} reruns the null for windows $h\in\{0,1,2,4,8\}$, for KGW's anchored SelfHash, and for SynthID-Text, on the same unseen texts.
+
+\textbf{SynthID-Text.} SynthID \citep{dathathri2024scalable} seeds $m$ tournament layers with a hash of the key and the previous four tokens and gives each (context, token) pair a bit $g_\ell\in\{0,1\}$ per layer. Its detector skips a position whose 4-token context already occurred earlier in the same text, and the simplest score is the mean of $g$ over the scored positions and layers. Under a random key the bits of distinct pairs are independent fair coins, so the exact test flags a text when $\sum g\ge c_\alpha(mT_x)$ for $\Bin(mT_x,\tfrac12)$. We use an idealised keyed hash for the bits, $m=30$ layers as in the paper and $m=9$ as in the transformers example, 5000 fresh keys, and check that our repetition mask equals transformers' \texttt{compute\_context\_repetition\_mask} on every text we tested. We do not run Google's trained Bayesian detector.
+
+\begin{table}[t]
+  \caption{1-in-100 key FPR$/\alpha$ at $\alpha=10^{-2}$ on 6000 unseen texts per domain, index of dispersion of per-key flags in brackets (ideal: 1). Ideal-key level 1.0--1.3. Idealised hash of the window unless noted. $^*$$h=0$ (Unigram): E1 texts, transformers colours, 1000 keys.}
+  \label{tab:window}
+  \vskip 0.05in
+  \centering
+  \small
+  \setlength{\tabcolsep}{2.6pt}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    scheme & news & wiki\_en & lists & code & wiki\_ru \\
+    \midrule
+    Unigram, $h=0^*$ & 4.8 (80) & 4.6 (71) & 3.7 (51) & 5.9 (123) & 18 (1646) \\
+    KGW $h=1$ & 2.0 (10) & 2.2 (15) & 2.0 (11) & 4.0 (41) & 12 (1114) \\
+    KGW $h=2$ & 1.3 (2.3) & 1.5 (4.3) & 1.5 (4.0) & 3.3 (32) & 16 (563) \\
+    KGW $h=4$ & 1.0 (1.0) & 1.1 (1.2) & 1.2 (1.6) & 3.1 (18) & 10 (307) \\
+    KGW $h=8$ & 1.3 (1.0) & 1.3 (1.1) & 1.3 (1.2) & 2.4 (10) & 8.5 (265) \\
+    SelfHash, 4 tok. & 2.5 & 2.5 & 2.3 & 3.7 & 14 \\
+    SynthID, $m=30$ & 1.3 (1.0) & 1.3 (1.3) & 1.4 (1.5) & 3.3 (20) & 15 (487) \\
+    \bottomrule
+  \end{tabular}
+  \vspace{-3mm}
+\end{table}
+
+\textbf{Window.} On English prose the lottery disappears at $h=3$--$4$: news and English Wikipedia are indistinguishable from ideal keys. On code it shrinks only to 3$\times$ at $h=4$ and 2.4$\times$ at $h=8$, and on Russian under the OPT tokenizer it stays at 8--16$\times$. A fixed green list ($h=0$) is the extreme case, 4--6$\times$ on English and code. SynthID-Text behaves like KGW with $h=4$: at the ideal level on English prose (1.28--1.37$\times$ against 1.27 for ideal keys under its finer-grained test), 3.3$\times$ on code and 15$\times$ on Russian, where its worst of 5000 keys flags 184$\times$ the promised rate at $\alpha=10^{-3}$. Nine layers instead of 30 change nothing (3.1$\times$ and 14.5$\times$): the layers multiply the coins per pair but do not change which pairs texts share. Its within-text repetition mask removes 2--18\% of positions and does not touch repeats across texts. Removing every text that shares a 32-token span with another text of the same set (2--78\% of texts per domain) brings KGW $h=4$ down to 1.8$\times$ on code and 1.9$\times$ on Russian, but the dispersion stays above 1.5. The residue on code comes from Python indentation and on Russian from byte pieces of word endings, which are not templates. By the criterion we fixed in advance (F5: dispersion at most 1.5 in every domain after this filter, at SynthID's window and at $h=4$), the lottery is not only a short-window and template effect (F5 not falsified, 5000 keys): after the filter the dispersion is 1.0--1.3 on English but 4.4 on code and 2.2 on Russian for SynthID, and 4.7 and 2.2 for $h=4$; the 1-in-100 key is 1.9$\times$ and 2.1$\times$ for SynthID.
+
+\textbf{Anchored schemes.} KGW's SelfHash and MinHash variants with a 4-token window seed on one token of the window. Their pairs are effectively (anchor, token), so they behave like $h=1$: 2.3--2.5$\times$ (SelfHash) and 1.65--1.9$\times$ (MinHash) on prose, 3.7--4.0$\times$ on code and 12--14$\times$ on Russian. The transformers detector for these schemes deduplicates by $n$-gram rather than by the coloured pair, so the same coin is counted several times; then even the mean over keys exceeds $\alpha$ (1.1--7.9$\times$). LeftHash in transformers with \texttt{context\_width=4} still seeds on the previous token only, i.e.\ $h=1$. What matters is how many distinct coins a corpus uses, not the nominal window size.
+
+\textbf{Green-list fraction.} $\gamma$ does not appear in \cref{prop:var}: the $z$ score is standardised, so the spread of $\bar z$ over keys depends only on which pairs texts share. We reran $h=1$ and $h=4$ with $\gamma\in\{0.1,0.25,0.5\}$ (1000 keys, E2). Measured over predicted variance is 0.93--1.06 in all 30 cells, and the 1-in-100 key at $\alpha=10^{-2}$ moves little: 1.9--2.4$\times$ on English and 3.9--4.2$\times$ on code at $h=1$ for all three values. Only on Russian, where a handful of pairs carry the variance and the discreteness of the test matters, does the tail move (9.7, 12 and 18$\times$ for $\gamma=0.1$, 0.25, 0.5). The bias $\delta$ changes only watermarked text and does not enter the FPR at all. So $\gamma$ and $\delta$ can be chosen for detection; the window and the tokenizer decide the lottery.
+
+\section{Auditing a key}
+\label{sec:audit}
+
+The lottery is caused by the colours of a small set of frequent pairs, and those colours are known to the provider. The audit reads them. Let $F$ be a set of pairs frequent in public reference text of a domain, $S^F_x(k)$ the number of green pairs of text $x$ in $F$, and $T^R_x$ the number of its pairs outside $F$.
+\begin{proposition}
+\label{prop:pred}
+If colours outside $F$ are i.i.d.\ Bernoulli$(\gamma)$ and independent of $g_F(k)$, the colours of $F$, and the text distribution $D$ does not depend on $k$, then $\E[\FPR(k)\mid g_F(k)]=\hat F(k)$ with
+$\hat F(k)=\E_{x\sim D}\Pr\big(\Bin(T^R_x,\gamma)\ge c_\alpha(T_x)-S^F_x(k)\big)$.
+\end{proposition}
+The proof is Fubini over the pairs of a text, which are distinct (\cref{app:proofs}). It needs no independence between texts and holds at any $\alpha$, including levels too small to count flags. With $F$ equal to all pairs shared within the evaluated corpus, the prediction is exact by construction and matches counted flags in 60 of 60 cells ($|z|\le2.05$, C4). That is a check of the code. The real test is out of sample.
+
+\textbf{Out-of-sample test.} We split each public reference set in halves. $F_d$ is the set of pairs shared by at least two texts of the first half; the expectation over $x$ uses the second half. We then compare $\hat F_d(k)$ with the counted FPR of the same key on the 6000 unseen E2 texts, for 5000 fresh keys with exact transformers colours. The criteria (F2 in the proposal) were fixed beforehand: Spearman correlation over keys at least 0.5 in every domain at $\alpha=10^{-2}$, and pooled counted flags within $|z|<3$ of the predicted total at every $\alpha\in\{10^{-2},\dots,10^{-5}\}$.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig_audit.pdf}
+  \vspace{-6mm}
+  \caption{Audit prediction from public reference text against the counted FPR of the same key on 6000 unseen texts, 5000 fresh keys, $\alpha=10^{-2}$, both divided by $\alpha$. Blue: keys that pass the audit in all five domains. Dotted: $y=x$. On Russian the bands at the bottom are keys with 0--5 flags.}
+  \label{fig:audit}
+  \vspace{-3mm}
+\end{figure*}
+
+\textbf{Result: the audit predicts the deployed key's FPR (F2 not falsified).} \cref{fig:audit} shows the prediction against the counted FPR on unseen text. The Spearman correlation over 5000 keys is 0.91 (news), 0.89 (English Wikipedia), 0.83 (lists), 0.94 (code) and 0.88 (Russian), all above the 0.5 we required. Pooled over keys, counted and predicted flags agree within $|z|\le1.5$ at every $\alpha$ from $10^{-2}$ to $10^{-5}$ in every domain; on news at $\alpha=10^{-5}$, for example, 186 flags were counted and 207 predicted. On the second half of the reference set, the text the prediction averages over, the correlation is 0.72--0.97.
+
+One cell passes only formally. On Russian E2 the prediction falls short of the counted total by 30\% at $10^{-3}$ and by a factor of 2--4 at $10^{-4}$ and $10^{-5}$, but a few keys carry most flags, so the standard error is large and $|z|$ stays at 1.1--1.3. These are the village-stub templates of E2 that the public Russian reference text does not contain: $F$ has 2800 pairs for Russian against 18--30 thousand for the other domains. The audit is only as good as its reference text; attack A1 below uses exactly this.
+
+\section{Defence: deploy only audited keys}
+\label{sec:defence}
+
+The rule, fixed in the proposal: deploy a key at level $\alpha$ only if $\hat F_d(k)\le\alpha$ in every covered domain $d$. Under \cref{prop:pred}, $\E[\FPR_d(k)\mid\text{deployed}]\le\alpha$. Generator, detector and test stay unchanged; rejecting a fraction $1-q$ of keys costs $\log_2(1/q)$ bits of key entropy.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig_defence.pdf}
+  \vspace{-6mm}
+  \caption{Per-key FPR on 6000 unseen texts at $\alpha=10^{-3}$, keys ranked from worst (log scale; the fraction $10^{-2}$ is the 1-in-100 key). Gray: all 5000 fresh keys. Blue: the 2325 keys with $\hat F_d\le\alpha$ in every domain. Orange: the 1000 keys with the lowest predicted FPR.}
+  \label{fig:defence}
+  \vspace{-3mm}
+\end{figure*}
+
+\textbf{Result.} At $\alpha=10^{-3}$ the rule keeps 2325 of 5000 keys (1.1 bits of key entropy). The 1-in-100 kept key reaches the ideal level in all five domains: 1.5--1.67$\times$ against $L=1.67$, down from 2.7, 3.0, 2.7, 5.2 and 10.2$\times$ for all keys (\cref{fig:defence}). The worst kept key is 2.2--3.5$\times$ on news, English Wikipedia and code, 6.5$\times$ on lists and 12.8$\times$ on Russian, against 5.5--33$\times$ and 621$\times$ for all keys. No (domain, $\alpha=10^{-3}$) cell rejects the pre-registered binomial test (8--18 kept keys above the ideal 99th percentile, $p\ge0.89$).
+
+At $\alpha=10^{-2}$ the defence fails our own criterion, so F1 is falsified: all five cells reject ($p<10^{-3}$). The rule keeps 2028 keys whose 1-in-100 FPR is 1.16--1.18$\times$ on English and code, slightly above the ideal 1.07--1.08, and 3.5$\times$ on Russian. The English and code failure is a matter of where the threshold sits. The rule admits keys up to $\hat F=\alpha$, while ideal keys sit at the realised level $\alpha_D\approx0.8\alpha$, and at $\alpha=10^{-2}$ the test has enough texts to see the difference. Deploying only keys with $\hat F_d\le\alpha_D$ (1204 keys, 2 bits) gives 0.93--1.00$\times$ on English and code, below the ideal level. Russian fails under every rule we tried (3.6--4.3$\times$), for the reason given at the end of \cref{sec:audit}: the templates that drive its tail are not in the reference text.
+
+\begin{table}[t]
+  \caption{Baselines at the promised $\alpha=10^{-3}$, $h=1$. FPR: 1-in-100 key on unseen text, worst of five domains (1000 keys; audited row: 5000 keys). TPR: OPT-1.3B, $\delta=1$, 400 prompts, clean and with 20\% of tokens replaced; 10 random keys, audited row 30 audited keys (30 random keys of the same run: 0.86 and 0.39). $^a$Proposal estimate from a TPR--bias regression on 20 keys. $^b$1-in-100 of 20{,}000 pools of $r=10$ keys. $^c$TPR at the per-key Šidák level $\approx\alpha/10$.}
+  \label{tab:baselines}
+  \vskip 0.05in
+  \centering
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    Method & 1-in-100 key & TPR & 20\% swap \\
+    \midrule
+    KGW, all tokens & 452$\times$ & 0.83 & 0.38 \\
+    Three Bricks & 9.9$\times$ & 0.84 & 0.37 \\
+    Masking frequent pairs & 5.2$\times$ & 0.82 & 0.31 \\
+    Tighten to $\alpha/10$ & 0.5$\times$ & 0.66 & 0.18 \\
+    Key pool, $r=10$\,$^b$ & 3.0$\times$ & 0.66$^c$ & 0.18$^c$ \\
+    \midrule
+    Top 20\% by bias & 1.8$\times$ & 0.81$^a$ & 0.33$^a$ \\
+    Audited, $\hat F\le\alpha$ & 1.7$\times$ & 0.85 & 0.37 \\
+    Ideal keys (worst of 5) & 1.8$\times$ & -- & -- \\
+    \bottomrule
+  \end{tabular}
+  \vspace{-3mm}
+\end{table}
+
+\textbf{Baselines.} \cref{tab:baselines} compares the defence with the baselines on the same texts. Scoring all tokens breaks even the mean promise. Three Bricks keeps detection but its 1-in-100 key is 9.9$\times$. Masking frequent pairs costs about 2 TPR points and still leaves 5.2$\times$. Tightening the test to $\alpha/10$ while promising $\alpha$ brings the 1-in-100 key to 0.5$\times$, but costs 18 TPR points and its worst key is still 20.5$\times$ on code. A key pool \citep{aremu2026randomized}, designed against forgery, attributes a text when exactly one of $r$ keys fires at the Šidák level; it averages its keys' FPRs (3.0$\times$ at $r=10$, 5.2$\times$ at the paper's $r=4$) and pays the TPR of tightening $r$-fold. Per-key calibration, which standardises a key's $z$ on reference text, fixes the mean in-domain but not across domains (calibrated on news: 5.0$\times$ on code and 8.0$\times$ on Russian at the 1-in-20 key).
+
+\textbf{Detection cost.} A key that colours frequent pairs green flags more human text, and it also catches more model text, because the model produces those pairs too, so rejecting such keys could cost detection. We measured it directly (fixed in advance, \cref{app:prereg}): 30 audited and 30 random keys from the same run, 400 prompts each. TPR at $\alpha=10^{-3}$ is 0.849 for audited and 0.858 for random keys, a cost of 0.9 points (95\% bootstrap CI over keys $[-0.9, 2.6]$); with 20\% of tokens replaced, 0.370 against 0.394, 2.5 points ($[0.0, 5.0]$). Tightening the random keys to $\alpha/10$ costs 15.1 and 19.7 points. For about one TPR point on clean text the audit reaches the ideal FPR level; tightening pays fifteen. At $\delta=2$ every method is above 0.98 TPR, so the trade-off only matters for weak, short or edited marks.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figs/fig_pareto.pdf}
+  \vspace{-6mm}
+  \caption{Detection against the FPR of the 1-in-100 key (worst of five domains), from \cref{tab:baselines}. Dashed: tightening, interpolated. Star: audited keys, FPR from 5000 keys, TPR measured on 30 keys (95\% CI).}
+  \label{fig:pareto}
+  \vspace{-3mm}
+\end{figure}
+
+\section{Attacks on the audited keys}
+\label{sec:attacks}
+
+A defence has to hold against an adversary who knows it. We split the 5000 fresh keys: keys 1--2500 belong to the adversary, who can compute the audit for them, and keys 2501--5000 are victims. Framing rates are compared between audited victim keys and all victim keys with a one-sided permutation test over keys (F4: the defence fails if audited keys are easier to frame, $p<0.05$).
+
+\textbf{A1: coverage.} The audit only speaks about the domains it reads. In the earlier screening experiment we held out one domain at a time: keys selected on the other four were as bad as random keys on held-out code (4.25$\times$ vs.\ 4.15$\times$ at $\alpha=10^{-2}$) and Russian (22.5$\times$ vs.\ 21.3$\times$), while English domains were protected through their neighbours. Code and Russian text that the provider did not audit breaks the defence. The practical answer is a domain classifier in front of the detector that tests unclassified text at a stricter level; we did not build it.
+
+\textbf{A2: stolen colours.} Watermark stealing learns which pairs are green from the model's output. As an upper bound we give the adversary the true colours, under the victim key, of the $M$ most frequent pairs of the public reference text ($M=10^3$ or $10^4$). It then picks the 100 of 6000 human E1 texts with the most green stolen pairs. At $\alpha=10^{-3}$ these texts are flagged at 0.6--3.5\% under random victim keys ($M=10^3$) and 1.6--3.7\% ($M=10^4$), i.e.\ 6--37$\times\alpha$. So stealing frames people under any key, lottery or not. Under the 1168 audited victim keys the rates are lower, 0.5--0.8\% and 0.8--1.7\%, most clearly on code and Russian (1.7\% $\to$ 0.8\% and 3.5\% $\to$ 0.8\% at $M=10^3$). The audit removes keys that colour frequent pairs green, and those are the keys whose stolen colours help most. Audited keys are not easier to frame (one-sided permutation test, $p=1.0$ in all ten cells).
+
+\textbf{A3: exploiting the audit rule.} Without queries, the adversary can compute the audit for keys of its own, keep those that pass, and look for human texts that these keys flag often. It does so with its 2500 keys at $\alpha=10^{-3}$ and picks the 100 texts with the highest flag rate. On its own audited keys these texts are flagged at 1.5--2.9$\times\alpha$, but on the victim keys the selection does not transfer: 0.13--0.65$\times\alpha$ under audited victim keys and 0.75--0.82$\times\alpha$ under random ones ($p\ge0.88$). For a fixed text the flag probability over an unknown key is at most $\alpha$, which is exactly the scheme's guarantee, and a key that passes the audit flags common text less often, not more.
+
+\textbf{Verdict (F4 not falsified).} In none of the 15 (attack, domain) cells are audited keys easier to frame than random keys. The attack that works against them is A1, text from a domain nobody audited, and the residual risk from A2 is the risk of stealing in general.
+
+\section{When everybody watermarks}
+\label{sec:many}
+
+If several providers mark their text, a human text may be checked under several keys, and an accusation needs only one of them to fire. With $M$ providers and independent random keys, the union FPR is at most $M\alpha$ in expectation, and our measurements match that: averaged over 4000 random groups of $M$ keys, the union FPR on E1 is 0.66--0.83 $M\alpha$ for $M\in\{1,10,30\}$, close to the 0.71--0.81 of ideal keys. The lottery shows in the chance that some provider in the group has an unlucky key. With the per-key FPRs of our 5000 keys at $\alpha=10^{-3}$, the probability that at least one of 10 keys flags more than $3\alpha$ is 4--9\% on English text, 24\% on code and 28\% on Russian; with 30 keys it is 11--24\%, 56\% and 63\%. For groups of audited keys the union stays below the ideal level in every domain (at $\alpha=10^{-3}$, the 1-in-100 group of 10 audited keys: 0.5--0.93 $M\alpha$, ideal 1.0--1.05; random keys: 1.3--5.3 $M\alpha$). A person checked by many detectors is exposed to the worst key among them, so each deployed key needs its own audit.
+
+\section{Related work}
+\label{sec:related}
+
+\textbf{False positives of watermarks.} \citet{kirchenbauer2024reliability} score repeated pairs once; \citet{fernandez2023three} add exact tests and validate FPR with texts pooled over 10 keys. Pooling over keys measures exactly the marginal promise and hides the lottery. \citet{gloaguen2026diffusion} report FPR at $\alpha=1\%$ over 100 keys on news (worst key 17\% for $h=0$, 1.7\% for $h=1$) and conclude that hashing a window is enough in practice; our numbers agree on news at $h=1$ but show that code and Russian behave differently, and that the operational $\alpha$ and the anchored schemes matter. \citet{fernandez2025posthoc} choose a key among 50 with a uniformity test on 100 texts, a form of key selection without a prediction of the FPR. \citet{zhao2024provable} analyse the fixed green list ($h=0$), our extreme case. \citet{li2026tiwm} is concurrent.
+
+\textbf{Attacks.} Watermark stealing \citep{jovanovic2024stealing} estimates green pairs from model outputs, and \citet{sadasivan2025reliably} frame human text under OPT with $h=1$. \citet{gloaguen2025spoofing} detect spoofing through the coupling between colours and $n$-gram frequency, the same coupling our audit uses. Key pools \citep{aremu2026randomized} defend against forgery and, as shown above, only average the lottery. Adaptive removal \citep{diaa2025optimizing} and position-keyed schemes \citep{kuditipudi2024robust} are out of our scope.
+
+\section{Limitations and ethics}
+\label{sec:limits}
+
+\textbf{Limitations.} All numbers use the OPT tokenizer; Russian results are partly a tokenizer artefact. SynthID-Text is evaluated with an idealised hash and its mean score, not with Google's trained detector or its key derivation, and only under the null: we did not generate SynthID-marked text. The audit and defence were tested for KGW with $h=1$, the setting where the lottery is largest. The audit predicts a key's FPR on text like the public reference set; it says nothing about domains it did not read (A1), and on Russian it misses templates absent from the reference text. A concentration bound around $\hat F$ is not available: $n$ texts cannot certify an FPR below roughly $3/n$ without assumptions on the text distribution. A2 uses oracle knowledge of colours as an upper bound on stealing rather than real stealing from model outputs, and A3 selects human texts but does not edit them. The many-provider analysis assumes independent keys and the same scheme for every provider.
+
+\textbf{Pre-registration.} Of the 21 pre-registered hypotheses and criteria (F3 was not run), four went against us (masking removes the lottery, C5; screening removes the dispersion, S7; cross-domain calibration fails by a large factor, C7; audited keys reach the ideal level at both $\alpha$, F1) and are reported as such. Exploratory analyses (window sweep, $\gamma$, key pools, many providers) are labelled post hoc.
+
+\textbf{Ethics.} All attacks target our own keys on local open models. No deployed detector was queried and no provider's key was sought. The main finding is a warning for anyone using a single-key detector to accuse people, which is the reason to publish it.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+The false-positive guarantee of keyed watermarks is a statement about keys in general, and a user meets one key. For one-token windows the gap is a factor of 3 on English text and 6--10 on code and Russian at the 1-in-100 key. The window size decides who is exposed: a 4-token window protects English prose but not code, non-English text under a poor tokenizer, or schemes that seed on one anchor token. The gap is predictable from public text, so it can be checked before a key is deployed. On fresh keys the audit tracked the counted FPR, the keys it passes reached the ideal level at $\alpha=10^{-3}$, and attacks that know the audit rule did not find them easier to frame. It did not save domains it had not read, and its threshold should sit at the realised level of the test, not at $\alpha$. With several providers the worst deployed key decides what a person risks. We think detectors used for decisions about people should publish an audit of the deployed key, not only the scheme's guarantee.
+
+\bibliography{refs}
+\bibliographystyle{icml2026}
+
+\newpage
+\appendix
+\onecolumn
+
+\section{Pre-registered claims and verdicts}
+\label{app:prereg}
+
+All criteria were written before the run they judge (file \texttt{PREREGISTRATION.md} in the repository). Main run: $h=1$, 1000 keys, 6000 E1 texts per domain. Screening: 1000 fresh keys, E2 texts. Final: 5000 fresh keys.
+
+\begin{table}[h]
+  \centering
+  \small
+  \begin{tabular}{p{0.34\linewidth}lp{0.45\linewidth}}
+    \toprule
+    Claim & Verdict & Key numbers \\
+    \midrule
+    C0 implementation matches transformers & supported & green lists 160/160; $\max|\Delta z|=0$; Lab 4 counts reproduced exactly \\
+    C1 all-token scoring fails, Three Bricks holds on average & partial & all tokens on code: 14/99/762$\times$ at $10^{-2}/10^{-3}/10^{-4}$; Three Bricks mean 0.59--0.89$\alpha$ \\
+    C2 key lottery under Three Bricks & supported & dispersion 11/14/12/43/340 at $10^{-2}$ \\
+    C3 variance formula & supported (exact form) & 7/210 deviations, 7.1 expected; i.i.d.\ form fails at $h=0$ \\
+    C4 predictor, in sample & partial & $|z|\le2.05$ in 60/60; correlation 0.96--1.00 \\
+    C5 masking removes the lottery & refuted & p99 reduced 2--4$\times$, dispersion still significant \\
+    C6 power cost of masking & reported & about 2 TPR points on 20 keys \\
+    C7 cross-domain calibration fails strongly & refuted as worded & p95 3--5$\times$ \\
+    C8 not an RNG artefact & supported & idealised hash gives the same picture \\
+    C9 $h=0$ is the extreme case & supported & p99 3.7--18$\times$, worst key 82$\times$ \\
+    S1 top 20\% keys reach the ideal level & partial (9/10) & fails on code at $10^{-2}$ (1.89 vs.\ 1.32) \\
+    S2 key bias transfers to new text & supported & correlation 0.82--0.996 \\
+    S3 screening costs less TPR than masking & supported formally & $-0.4$ points, CI $[-5.1,4.2]$ \\
+    S4 held-out domain (not blind) & reported & no protection on code and Russian \\
+    S5 screening + masking & reported & 7/10 cells \\
+    S6 flag-based screening & partial (9/10) & fixes code, breaks Russian \\
+    S7 screening removes the dispersion & refuted & dispersion 3--105 among kept keys \\
+    F1 audited keys reach the ideal level (5000 keys) & falsified (5/10 cells) & passes all 5 cells at $10^{-3}$ (p99 1.5--1.67, ideal 1.67); fails all 5 at $10^{-2}$ (1.16--1.18 English/code, 3.5 Russian; ideal 1.07--1.08) \\
+    F2 audit predicts FPR out of sample & not falsified & Spearman 0.83--0.94 on E2; pooled $|z|\le1.5$ at $10^{-2}$--$10^{-5}$ \\
+    F4 audited keys are not easier to frame & not falsified & A2, A3: audited $\le$ random in 15/15 cells, $p\ge0.88$ \\
+    F5 the lottery is only a short-window and template effect & not falsified & after the 32-token filter, dispersion at $10^{-2}$ is 4.4/4.7 on code and 2.2/2.2 on Russian (SynthID / $h=4$, 5000 keys) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+F3 (a baseline beats the audit on both axes at matched FPR) needs 30 keys per arm of watermarked generation and was not run; \cref{tab:baselines} gives the evidence we have.
+
+\section{Proofs}
+\label{app:proofs}
+
+\textbf{\cref{prop:var}.} Write $z_x=\sum_u A_{xu}(g_u-\gamma)/\sqrt{\gamma(1-\gamma)T_x}$, so $\bar z=\sum_u a_u(g_u-\gamma)/\sqrt{\gamma(1-\gamma)}$ and $\E_k\bar z=0$. For i.i.d.\ Bernoulli$(\gamma)$ colours $\Var(g_u)=\gamma(1-\gamma)$ and all covariances vanish, giving $\sum_u a_u^2$. If the green list of each window is a uniformly random $\gamma V$-subset, then within a window $\mathrm{Cov}(g_u,g_v)=-\gamma(1-\gamma)/(V-1)$ for $u\neq v$, and across windows the colours are independent. Summing, $\Var_k\bar z=\sum_u a_u^2-\frac{1}{V-1}\sum_c\big(S_c^2-\sum_{u\in c}a_u^2\big)=\frac{V\sum_ua_u^2-\sum_cS_c^2}{V-1}$.
+
+\textbf{\cref{prop:pred}.} Fix $g_F(k)$. A text $x$ is flagged iff $S^F_x(k)+R_x\ge c_\alpha(T_x)$, where $R_x$ counts green pairs of $x$ outside $F$. The pairs of a text are distinct, so under the assumption $R_x\sim\Bin(T^R_x,\gamma)$ independently of $g_F(k)$. Then $\Pr[\mathsf{Det}_k(x)=1\mid g_F(k)]=\Pr(\Bin(T^R_x,\gamma)\ge c_\alpha(T_x)-S^F_x(k))$, and averaging over $x\sim D$ (Fubini; $D$ does not depend on $k$) gives $\E[\FPR(k)\mid g_F(k)]=\hat F(k)$. Fixed-size green lists add an error of order $|F_c|/V$ per window. No independence between texts is used.
+
+\section{Reproducibility and compute}
+\label{app:compute}
+
+Code, Slurm scripts, pre-registration and result summaries: \codelink. All jobs ran under Slurm on the course cluster. The main null (1000 keys $\times$ 15k texts per domain) took 28 minutes on 32 CPU cores; watermarked generation (8000 OPT-1.3B texts) 21 minutes on 4 of 10 shards of an RTX PRO 6000; the final 5000-key audit 11--13 minutes on 10$\times$32 cores; the SynthID null 2--21 minutes per (set, domain) on 2 cores; the $\gamma$ sweep and the many-provider analysis a few minutes each. Green lists must be computed on the CPU: CUDA and CPU \texttt{torch.randperm} differ for the same seed. Data: C4 realnewslike, Wikipedia 20231101 (en, ru), codeparrot-clean-valid, streamed from Hugging Face; the 204-token windows are rebuilt by \texttt{kl/data.py} and \texttt{kl/data\_e2.py}.
+
+\end{document}

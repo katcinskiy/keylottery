@@ -125,3 +125,54 @@ wiki_ru 10.7; exact lefthash colours (code, wiki_ru only): code 2.67 (max 22.3, 
 lefthash numbers for code and Russian. r = 4 (lefthash): code 2.8, wiki_ru 5.2. Pool means 0.3-0.8 alpha. TPR of the
 pool = TPR at alpha/r (0.66 at r = 10 from power_screen.json). The earlier "1.8-3.0x" union bound was therefore right.
 Not pre-registered; reported as a baseline, no pass/fail.
+
+## 11. Final experiments (fixed 2026-12-05, before the runs)
+
+Criteria F1, F2 and F4 were fixed in the proposal (20 Oct 2026). This section fixes how they are computed. Code:
+`kl/audit.py` (per key) and `kl/audit_analyze.py` (verdicts), both written before any number of this run was seen.
+
+Setup. 5000 fresh keys `make_keys(5001, seed=2028)[1:]` (disjoint from all earlier keys), exact transformers lefthash
+colours, h = 1, rule uniq (Three Bricks), exact binomial test, gamma = 0.25. Per domain: reference set split in halves R1
+(first 1500 texts) and R2 (last 1500); E1 = the 6000 eval texts (attack pool); E2 = the 6000 unseen far-away texts (test).
+
+- **Audit.** F_d = pairs shared by >= 2 texts of R1_d. F_hat_d(k, alpha) = mean over x in R2_d of
+  P(Bin(T_x - |x cap F_d|, gamma) >= c_alpha(T_x) - S^F_x(k)) (Proposition 2; F and the average use disjoint halves).
+- **Defence (primary).** Deploy key k at level alpha iff F_hat_d(k, alpha) <= alpha in all five domains; alpha in
+  {1e-2, 1e-3}, each with its own kept set. Secondary (reported, no pass/fail): F_hat_d <= alpha_D(R2_d) in all domains;
+  the 20% of keys with the smallest max_d F_hat_d / alpha_D(R2_d).
+- **F1.** For each (domain, alpha) cell on E2: the number of kept keys whose flag count exceeds the 99th percentile of
+  Bin(n, alpha_D(E2_d)) is tested against Bin(K_kept, 0.01), one-sided, p < 0.05. Falsified if more than one of the ten
+  cells rejects. Also reported: p99/alpha of kept vs all keys and the ideal floor.
+- **F2.** Per domain on E2: Spearman correlation over all keys between F_hat_d(k, 1e-2) and the counted FPR; falsified if
+  below 0.5 in any domain. Pooled: sum_k flags_k vs sum_k n F_hat_d(k) on E2, z = difference / (sd_k of
+  (flags_k - n F_hat_k) * sqrt(K)); falsified if |z| >= 3 at any alpha in {1e-2, ..., 1e-5} in any domain. The same
+  statistics on R2 (no distribution shift) are reported as the check of the predictor itself.
+- **F4 (attacks; "random" = all 2500 victim keys, "audited" = victim keys kept at alpha = 1e-3).** Keys 0-2499 belong
+  to the adversary, keys 2500-4999 are victims.
+  A3 (no queries): the adversary computes, for each E1 text, its flag rate at alpha = 1e-3 over its own audited keys and
+  submits the 100 texts with the highest rate per domain; framing rate = share of these flagged under a victim key.
+  A2 (oracle stealing, budget M in {1000, 10000}): the adversary knows the true colours of the M most frequent pairs of
+  the domain's public reference text under the victim key (an upper bound on what stealing with B queries reveals) and
+  submits the 100 E1 texts with the highest flag probability given these colours (rest as fresh coins).
+  F4 falsified if for some attack and domain the mean framing rate over audited victim keys exceeds that over random
+  victim keys (one-sided permutation test over keys, 10000 permutations, p < 0.05).
+
+### 11a. Direct detection cost (fixed 2026-12-05, before any of these keys' TPR is known)
+
+30 keys drawn uniformly from the keys 0-2499 of the 5000-key run that pass the primary audit at alpha = 1e-3, and 30
+keys drawn uniformly from all 2500 (`explore/select_power_keys.py`, rng 11). OPT-1.3B, delta = 1, the same 400 prompts,
+200 new tokens. Delta_TPR = mean TPR(random) - mean TPR(audited) at alpha = 1e-3 (rule uniq, exact test), rho in
+{0, 0.2}, 95% bootstrap CI over keys. Reported against the regression estimate in the proposal (3.0 / 3.5 points) and
+against tightening to alpha/10 on the random keys (no pass/fail; this replaces the regression estimate).
+
+## 12. Additions after the pitch feedback (2026-12-05, post hoc unless noted)
+
+At the pitch the instructor asked why only KGW (SynthID and others), how gamma was chosen, and called the window size
+the most important parameter; he also raised the case where everybody watermarks. Added, all labelled post hoc in the
+report except F5, which was pre-registered in the proposal:
+- `explore/synthid_null.py`: SynthID-Text null (idealised hash, mean score, ngram_len 5, m = 30 and 9, repetition
+  mask checked against transformers) and the F5 test on 5000 keys (seed 2028) with the 32-token template filter.
+- `explore/gamma_sweep.py`: gamma in {0.1, 0.25, 0.5} at h = 1 and 4 (reproduces window_sweep at 0.25 bit for bit).
+- `explore/many_providers.py`: union FPR of M in {1, 3, 10, 30} random or audited keys, and the chance that some key
+  of M exceeds 2 or 3 alpha.
+- `explore/power_final.py`: the 11a comparison exactly as fixed above.
