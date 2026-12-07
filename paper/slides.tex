@@ -149,10 +149,6 @@
   $u$: a (previous token, token) pair\quad$\cdot$\quad $T_x$: number of pairs in text $x$\par}
   \vspace{1.5mm}
 
-  \raggedright
-  \begin{itemize}\setlength\itemsep{1pt}
-    \item First fix: ignore pairs found in $>1\%$ of public texts. $\mathrm{Var}_k\,\bar z$ drops 17--27$\times$ (English, code), but the 1-in-100 key is still up to \hl{5.2$\times$}: templates remain.
-  \end{itemize}
 \end{frame}
 
 \begin{frame}{Window size is the main parameter}
@@ -305,7 +301,7 @@
     \item The false-positive guarantee is an \hl{average over keys}. The deployed key can be 3--10$\times$ worse.
     \item \hl{Window size} decides who is exposed: 4 tokens fix English text, not code or Russian. Same for KGW, SynthID-Text and Aaronson/Gumbel.
     \item Unlucky keys are \hl{predictable} from public text. Audited keys reach the ideal level at $\alpha=10^{-3}$, cost about 1 point of TPR, and are not easier to attack.
-    \item What failed, and is reported: the $\alpha=10^{-2}$ threshold, unaudited domains, masking.
+    \item What failed, and is reported: the $\alpha=10^{-2}$ threshold, unaudited domains.
   \end{itemize}
   \vspace{3mm}
   \centering Ask for an audit of the \hl{deployed key}, not only the scheme's guarantee.
