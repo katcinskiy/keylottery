@@ -95,27 +95,38 @@
 \end{frame}
 
 \begin{frame}{The key lottery}
-  \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
-      \includegraphics[width=\linewidth]{figs/fig_lottery.pdf}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}
+      \includegraphics[width=\linewidth]{figs/fig_lottery_talk.pdf}
     \end{column}
-    \begin{column}{0.42\textwidth}
+    \begin{column}{0.51\textwidth}
+      \centering\footnotesize
+      FPR$/\alpha$ of a key, $\alpha=10^{-3}$\\ 1000 keys, 6000 unseen human texts per dataset
+      \vspace{1.5mm}
+
       \small
-      1000 keys $\times$ 6000 unseen human texts per domain, $\alpha=10^{-3}$.
-      \begin{itemize}
-        \item Average over keys: $0.6$--$0.8\,\alpha$. \textcolor{blue}{Promise holds.}
-        \item 1-in-100 key: \hl{2.7--3.0$\times$} English, \hl{5.7$\times$} code, \hl{9.9$\times$} Russian.
-        \item Ideal keys: 1.7$\times$. Worst key: 65$\times$.
-      \end{itemize}
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{lccc}
+        \toprule
+        & average & \shortstack{1-in-100\\ key} & \shortstack{worst\\ key} \\
+        \midrule
+        C4 news & \textcolor{blue}{0.78} & 2.7 & 3.7 \\
+        English Wikipedia & \textcolor{blue}{0.77} & 3.0 & 4.5 \\
+        Wikipedia lists & \textcolor{blue}{0.75} & 2.7 & 4.8 \\
+        Python code & \textcolor{blue}{0.74} & \hl{5.7} & \hl{65} \\
+        Russian Wikipedia & \textcolor{blue}{0.61} & \hl{9.9} & \hl{65} \\
+        \midrule
+        ideal keys & 0.6--0.8 & 1.7 & $\approx$2 \\
+        \bottomrule
+      \end{tabular}
     \end{column}
   \end{columns}
-  \vspace{1mm}
+  \vspace{3mm}
   \centering\small
-  \begin{tikzpicture}
-    \node[align=center] (a) at (0,0) {{\Large\bfseries\textcolor{blue}{100}} false accusations\\ \footnotesize promised for $10^5$ student submissions};
-    \node[align=center] (b) at (8.2,0) {{\Large\bfseries\textcolor{accent}{$\approx$ 570}}\\ \footnotesize with the 1-in-100 key, on code};
-    \draw[-{Stealth[length=2.5mm]}, line width=0.9pt, color=ink] (3.2,0.05) -- node[above, font=\footnotesize]{unlucky key} (6.2,0.05);
-  \end{tikzpicture}
+  On average the promise holds (\textcolor{blue}{below 1}). One key in 100 is \hl{3--10$\times$} above it.
+  \vspace{1.5mm}
+
+  $10^5$ texts checked: \textcolor{blue}{\textbf{100}} false accusations promised $\;\to\;$ \hl{$\approx$570} with the 1-in-100 key on code.
 \end{frame}
 
 \begin{frame}{Why: a frequent pair has the same colour in every text}
