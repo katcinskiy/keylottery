@@ -21,6 +21,7 @@
 \newcommand{\tbd}[1]{\textcolor{red}{#1}}
 \newcommand{\gt}[1]{{\setlength{\fboxsep}{1.5pt}\colorbox{green!55!black!30}{\strut\texttt{#1}}}}
 \newcommand{\rt}[1]{{\setlength{\fboxsep}{1.5pt}\colorbox{red!28}{\strut\texttt{#1}}}}
+\newcommand{\stepno}[1]{\tikz[baseline=(n.base)]\node[circle, fill=accent, text=white, font=\footnotesize\bfseries, inner sep=1pt, minimum size=4.6mm](n){#1};}
 \newcommand{\ct}[1]{{\setlength{\fboxsep}{1.5pt}\colorbox{blue!14}{\strut\texttt{#1}}}}
 \newcommand{\doc}[1]{{\setlength{\fboxsep}{2.5pt}\fcolorbox{ink}{white}{\makebox[60mm][l]{\footnotesize #1}}}}
 
@@ -65,42 +66,32 @@
 \end{frame}
 \fi
 
-\begin{frame}{The watermark, and what it promises}
-  \centering\small
-  \begin{tikzpicture}[font=\small, bx/.style={draw=navy, rounded corners=2pt, line width=0.6pt, fill=navy!5, align=center, minimum height=9mm, inner sep=4pt}]
-    \node[bx] (k) at (0,0) {secret key $k$ + previous token};
-    \node[bx, fill=white] (c) at (7.6,0) {next token is \gt{green} (prob.\ $\gamma=\tfrac14$) or \rt{red}};
-    \draw[-{Stealth[length=2.2mm]}, line width=0.7pt, color=ink] (k) -- node[above, font=\footnotesize]{hash} (c);
-  \end{tikzpicture}
-  \vspace{3mm}
-
-  \begin{tabular}{@{}r@{\hspace{2.5mm}}l@{\hspace{2.5mm}}l@{}}
-    LLM text: & \gt{The} \gt{court} \rt{ruled} \gt{that} \gt{the} \gt{case} \gt{was} \gt{closed} & 7 of 8 green $\Rightarrow$ \hl{flagged} \\[1.5mm]
-    Human text: & \rt{The} \rt{court} \gt{ruled} \rt{that} \rt{the} \gt{case} \rt{was} \rt{closed} & 2 of 8 green $\Rightarrow$ not flagged \\
+\begin{frame}{The watermark in four steps, and its promise}
+  \small
+  \renewcommand{\arraystretch}{1.45}
+  \begin{tabular}{@{}c@{\hspace{3mm}}l@{}}
+    \stepno{1} & \textbf{Fix the target FPR \hl{$\alpha$}} (public). It sets the detection threshold $c_\alpha$. \\[1mm]
+    \stepno{2} & \textbf{Draw one secret key $k$.}\quad ($k$, previous token) $\to$ next token \gt{green} ($\gamma=\tfrac14$) or \rt{red}. \\[1mm]
+    \stepno{3} & \textbf{Generate.} The LLM prefers green:\quad \gt{The} \gt{court} \rt{ruled} \gt{that} \gt{the} \gt{case}\quad 5 of 6 green \\[1mm]
+    \stepno{4} & \textbf{Detect.} Count the green tokens of a text with $k$; flag it if the count $\ge c_\alpha$. \\
+               & Human text:\quad \rt{The} \rt{court} \gt{ruled} \rt{that} \rt{the} \rt{case}\quad 1 of 6 green $\Rightarrow$ not flagged \\
   \end{tabular}
-  \vspace{3mm}
-
-  \textbf{Detector:} flag a text if its number of green tokens $\ge$ threshold.\\[0.5mm]
-  The provider fixes the target FPR \hl{$\alpha$}, this sets the threshold; then it draws \textbf{one} secret key $k$.
-  \vspace{3mm}
+  \vspace{4mm}
 
   \begin{columns}[T]
     \begin{column}{0.47\textwidth}
       \centering
       \begin{tikzpicture}
-        \node[draw=navy, rounded corners=2pt, fill=navy!5, minimum width=62mm, minimum height=17mm, align=center] {\textbf{What is promised}\\[1mm] $\Pr_{\textcolor{accent}{k}}[\text{flag human text } x]\le\alpha$\\ \footnotesize an average over \emph{random keys}};
+        \node[draw=navy, rounded corners=2pt, fill=navy!5, minimum width=62mm, minimum height=17mm, align=center] {\textbf{What is promised}\\[1mm] $\Pr_{\textcolor{accent}{k}}[\text{flag human text } x]\le\alpha$\\ \footnotesize an average over the key draw in step 2};
       \end{tikzpicture}
     \end{column}
     \begin{column}{0.47\textwidth}
       \centering
       \begin{tikzpicture}
-        \node[draw=accent, rounded corners=2pt, fill=accent!8, minimum width=62mm, minimum height=17mm, align=center] {\textbf{What a user gets}\\[1mm] $\mathrm{FPR}(k)=\Pr_{\textcolor{accent}{x}}[\text{flag}_k(x)]$\\ \footnotesize for the \emph{one key} the provider drew};
+        \node[draw=accent, rounded corners=2pt, fill=accent!8, minimum width=62mm, minimum height=17mm, align=center] {\textbf{What a user gets}\\[1mm] $\mathrm{FPR}(k)=\Pr_{\textcolor{accent}{x}}[\text{flag}_k(x)]$\\ \footnotesize for the \emph{one key} drawn in step 2};
       \end{tikzpicture}
     \end{column}
   \end{columns}
-  \vspace{3mm}
-
-  \footnotesize KGW (Kirchenbauer et al., 2023). In use: SynthID-Text in Gemini. EU AI Act: Aug 2026.
 \end{frame}
 
 \begin{frame}{The key lottery}
