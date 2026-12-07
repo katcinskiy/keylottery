@@ -140,10 +140,14 @@
   \end{tabular}
   \vspace{3mm}
 
-  The pair ``\texttt{.\,The}'' is in \hl{28\%} of news texts. Counting each pair once per text removes repeats \emph{inside} a text, not \emph{across} texts.
-  \vspace{1mm}
-  \[ \text{spread over keys:}\quad \mathrm{Var}_k\,\bar z=\sum_u a_u^2 \;\gg\; \frac{1}{n},\qquad a_u=\frac{1}{n}\sum_x \frac{\mathbf 1[u\in x]}{\sqrt{T_x}} \]
-  \vspace{-3mm}
+  The pair ``\texttt{.\,The}'' is in \hl{28\%} of news texts: one coin flip, shared by all of them.
+  \vspace{-1.5mm}
+  \[ \mathrm{Var}_k\,\bar z=\sum_{\text{pairs }u} a_u^2 \;\gg\; \frac{1}{n},\qquad\quad a_u=\frac{1}{n}\sum_{\text{texts }x\text{ that contain }u} \frac{1}{\sqrt{T_x}} \]
+  \vspace{-4mm}
+
+  {\footnotesize $\bar z$: average $z$-score of the $n$ texts under key $k$; its variance over keys is the spread between keys\\
+  $a_u$: weight of the pair $u=$ (previous token, token)\quad$\cdot$\quad $T_x$: number of pairs in text $x$\par}
+  \vspace{1.5mm}
 
   \raggedright
   \begin{itemize}\setlength\itemsep{1pt}
