@@ -203,32 +203,43 @@
 
 \begin{frame}{Audit: predict a key's FPR from public text}
   \centering
-  \begin{tikzpicture}[font=\footnotesize,
-      bx/.style={draw=navy, rounded corners=2pt, line width=0.6pt, fill=navy!5, align=center, minimum height=9mm, inner sep=3pt},
+  \begin{tikzpicture}[font=\small,
+      bx/.style={draw=navy, rounded corners=2pt, line width=0.6pt, fill=navy!5, align=center, minimum height=12mm, inner sep=4pt},
       arr/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, color=ink}]
     \node[bx] (a) at (0,0) {public human\\ texts $x$};
-    \node[bx] (b) at (3.5,0) {frequent pairs $F$:\\ colours known from $k$};
-    \node[bx] (c) at (7.5,0) {all other pairs:\\ fair coins (prob.\ $\gamma$)};
-    \node[bx, draw=blue, fill=blue!8] (d) at (11.2,0) {predicted FPR\\ $\hat F(k)$};
+    \node[bx] (b) at (3.6,0) {frequent pairs $F$:\\ colours known from $k$};
+    \node[bx] (c) at (7.75,0) {all other pairs:\\ fair coins (prob.\ $\gamma$)};
+    \node[bx, draw=blue, fill=blue!8] (d) at (11.5,0) {predicted FPR\\ $\hat F(k)$};
     \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
   \end{tikzpicture}
-  \vspace{-1mm}
+  \vspace{3mm}
   \[ \hat F(k)=\frac{1}{n}\sum_{x}\Pr\Big[\mathrm{Bin}\big(T^R_x,\gamma\big)\;\ge\; c_\alpha(T_x)-S^F_x(k)\Big] \]
-  \vspace{-3mm}
+  \vspace{0mm}
 
-  \small
-  \renewcommand{\arraystretch}{1.3}
+  \renewcommand{\arraystretch}{1.35}
   \begin{tabular}{@{}r@{\hspace{3mm}}l@{}}
     $S^F_x(k)$ & green pairs of text $x$ among the frequent pairs $F$ \\
     $T^R_x$ & number of the other pairs of text $x$ \\
     $c_\alpha(T_x)$ & detection threshold \\
   \end{tabular}
+  \vspace{4mm}
+
+  Frequent pairs mostly green under $k$ $\;\Rightarrow\;$ large $S^F_x(k)$ $\;\Rightarrow\;$ \hl{high predicted FPR}.
+\end{frame}
+
+\begin{frame}{Audit: the prediction holds on unseen text}
+  \centering
+  \includegraphics[width=\linewidth]{figs/fig_audit.pdf}
+  \vspace{2mm}
+
+  \raggedright
+  \begin{itemize}\setlength\itemsep{2mm}
+    \item 5000 fresh keys. Prediction from public text; FPR counted on 6000 \emph{unseen} texts per dataset.
+    \item Rank correlation over keys: Spearman \hl{0.83--0.94}.
+    \item Total number of flags: predicted and counted agree ($|z|\le1.6$) down to $\alpha=10^{-5}$.
+  \end{itemize}
   \vspace{1mm}
-
-  \includegraphics[width=0.74\linewidth]{figs/fig_audit.pdf}
-
-  \small
-  5000 fresh keys, unseen texts: Spearman \hl{0.83--0.94}. \textcolor{blue}{Pre-registered test passed.}
+  \centering \textcolor{blue}{\textbf{Pre-registered test passed.}}
 \end{frame}
 
 \begin{frame}{Defence: deploy only keys with $\hat F_d\le\alpha$ in every domain}
