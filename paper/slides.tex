@@ -195,7 +195,7 @@
       \small
       Two texts share a coin only if the whole $(h{+}1)$-gram repeats.
       \begin{itemize}\setlength\itemsep{1pt}
-        \item Long window: \textcolor{blue}{fine on prose}, \hl{not on code or Russian}.
+        \item Long window: \textcolor{blue}{fine on English text} (News, Wiki, Lists), \hl{not on code or Russian}.
         \item Same in three scheme families: not a KGW artefact.
         \item Green fraction $\gamma\in\{0.1,0.25,0.5\}$: almost no change. $\delta$ does not enter the FPR.
       \end{itemize}
@@ -304,7 +304,7 @@
 \begin{frame}{Takeaways}
   \begin{itemize}\setlength\itemsep{3mm}
     \item The false-positive guarantee is an \hl{average over keys}. The deployed key can be 3--10$\times$ worse.
-    \item \hl{Window size} decides who is exposed: 4 tokens fix English prose, not code or Russian. Same for KGW, SynthID-Text and Aaronson/Gumbel.
+    \item \hl{Window size} decides who is exposed: 4 tokens fix English text, not code or Russian. Same for KGW, SynthID-Text and Aaronson/Gumbel.
     \item Unlucky keys are \hl{predictable} from public text. Audited keys reach the ideal level at $\alpha=10^{-3}$, cost about 1 point of TPR, and are not easier to attack.
     \item What failed, and is reported: the $\alpha=10^{-2}$ threshold, unaudited domains, masking.
   \end{itemize}
