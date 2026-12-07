@@ -176,3 +176,6 @@ report except F5, which was pre-registered in the proposal:
 - `explore/many_providers.py`: union FPR of M in {1, 3, 10, 30} random or audited keys, and the chance that some key
   of M exceeds 2 or 3 alpha.
 - `explore/power_final.py`: the 11a comparison exactly as fixed above.
+- `explore/aaronson_null.py` (2026-12-07, post hoc, after all other results were known): null of the exponential
+  (Aaronson/Gumbel) scheme, idealised hash, uniq pairs, exact Gamma(T, 1) test, h in {1, 4}, the 5000 keys of the
+  SynthID run, with KGW on the same keys and texts. No falsification criterion was fixed for it.

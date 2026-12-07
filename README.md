@@ -42,5 +42,6 @@ Direct detection cost of audited keys: `explore/select_power_keys.py`, `slurm/16
 ### Additions for the final report (Dec 2026)
 - `kl/audit.py`, `kl/audit_analyze.py`: 5000-key audit run and verdicts F1, F2, F4 (`report/audit.json`).
 - `explore/synthid_null.py`: SynthID-Text null and F5; `explore/gamma_sweep.py`: green-list fraction;
+  `explore/aaronson_null.py`: null of the exponential (Aaronson/Gumbel) scheme;
   `explore/many_providers.py`: several detectors on one text; `explore/power_final.py`: measured detection cost.
 - `explore/final_figs.py`, `explore/pareto_final.py`: figures of `paper/main.tex` (report) and `paper/slides.tex` (talk).
