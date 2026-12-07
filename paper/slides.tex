@@ -78,7 +78,11 @@
     LLM text: & \gt{The} \gt{court} \rt{ruled} \gt{that} \gt{the} \gt{case} \gt{was} \gt{closed} & 7 of 8 green $\Rightarrow$ \hl{flagged} \\[1.5mm]
     Human text: & \rt{The} \rt{court} \gt{ruled} \rt{that} \rt{the} \gt{case} \rt{was} \rt{closed} & 2 of 8 green $\Rightarrow$ not flagged \\
   \end{tabular}
-  \vspace{5mm}
+  \vspace{3mm}
+
+  \textbf{Detector:} flag a text if its number of green tokens $\ge$ threshold.\\[0.5mm]
+  The provider fixes the target FPR \hl{$\alpha$}, this sets the threshold; then it draws \textbf{one} secret key $k$.
+  \vspace{3mm}
 
   \begin{columns}[T]
     \begin{column}{0.47\textwidth}
@@ -94,9 +98,9 @@
       \end{tikzpicture}
     \end{column}
   \end{columns}
-  \vspace{5mm}
+  \vspace{3mm}
 
-  \footnotesize KGW scheme (Kirchenbauer et al., 2023). Deployed now: SynthID-Text in Gemini, a variant for Claude; EU AI Act Art.\ 50(2) from Aug 2026.
+  \footnotesize KGW (Kirchenbauer et al., 2023). In use: SynthID-Text in Gemini. EU AI Act: Aug 2026.
 \end{frame}
 
 \begin{frame}{The key lottery}
