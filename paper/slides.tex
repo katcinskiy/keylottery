@@ -37,28 +37,34 @@
   \centering\small Code and pre-registration: \texttt{github.com/katcinskiy/keylottery}
 \end{frame}
 
-\begin{frame}{Threat model: who can get a human falsely accused?}
+% Threat model slide, hidden for now: delete the \iffalse and \fi lines to bring it back
+\iffalse
+\begin{frame}{Threat model: the game}
   \centering
   \begin{tikzpicture}[font=\small,
-      bx/.style={draw=navy, rounded corners=2pt, line width=0.7pt, fill=navy!5, align=center, minimum height=15mm, text width=37mm, inner sep=3pt},
-      arr/.style={-{Stealth[length=2.4mm]}, line width=0.8pt, color=ink}]
-    \node[bx] (hum) at (0,0) {\textbf{Human text} $x$};
-    \node[bx, draw=blue, fill=blue!8] (det) at (4.9,0) {\textbf{Detector}\\ \footnotesize uses the provider's\\ secret key $k$};
-    \node[bx] (out) at (9.8,0) {\textbf{Flag $=$ accusation}\\ \footnotesize promised rate: $\alpha$};
-    \draw[arr] (hum) -- (det); \draw[arr] (det) -- (out);
-    \node[bx, draw=accent, fill=accent!10] (adv) at (0,-2.5) {\textbf{Adversary}\\ \footnotesize wants $x$ flagged};
-    \draw[arr, color=accent, dashed] (adv) -- node[right, font=\footnotesize\bfseries, color=accent]{chooses the text} (hum);
-    \node[bx, draw=ink, fill=white] (kn) at (4.9,-2.5) {\textbf{knows}\\ \footnotesize the scheme, our audit rule,\\ outputs of the model};
-    \node[bx, draw=ink, fill=white] (no) at (9.8,-2.5) {\textbf{does not have}\\ \footnotesize the key $k$,\\ access to the detector};
+      st/.style={draw=navy, rounded corners=2pt, line width=0.7pt, fill=navy!5, align=center, minimum height=20mm, text width=29mm, inner sep=3pt},
+      nt/.style={draw=ink, rounded corners=2pt, line width=0.6pt, fill=white, align=center, minimum height=17mm, text width=63mm, inner sep=3pt},
+      arr/.style={-{Stealth[length=2.4mm]}, line width=0.8pt, color=ink},
+      num/.style={font=\bfseries, color=accent}]
+    \node[st] (a) at (0,0) {{\color{accent}\bfseries 1}\\ Provider fixes the scheme and $\alpha$\\ \footnotesize public};
+    \node[st, draw=blue, fill=blue!8] (b) at (3.55,0) {{\color{accent}\bfseries 2}\\ Provider draws \textbf{one} secret key $k$\\ \footnotesize once};
+    \node[st] (c) at (7.1,0) {{\color{accent}\bfseries 3}\\ People write\\ texts $x$\\ \footnotesize any domain};
+    \node[st] (d) at (10.65,0) {{\color{accent}\bfseries 4}\\ Detector checks $x$ with $k$\\ \footnotesize flag $=$ accusation};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+    \node[nt, draw=blue] (n1) at (1.775,-2.75) {\textbf{No adversary needed}\\ \footnotesize the promise ``FPR $\le\alpha$'' averages over step 2;\\ then the key is fixed, and may be unlucky};
+    \node[nt, draw=accent, fill=accent!10] (n2) at (8.875,-2.75) {\textbf{Adversary}: wants human text flagged\\ \footnotesize knows: scheme, audit rule, model outputs\\ does not have: key $k$, detector access};
+    \draw[arr, color=blue, dashed] (n1.north -| b) -- (b.south);
+    \draw[arr, color=accent, dashed] (n2.north -| c) -- node[right, font=\footnotesize\bfseries, color=accent]{chooses the texts} (c.south);
   \end{tikzpicture}
-  \vspace{4mm}
+  \vspace{3mm}
 
   \small
-  Out of scope: removing the watermark, stealing the key.
-  \vspace{2mm}
+  Failure: $\mathrm{FPR}(k)\gg\alpha$ for the deployed key.\\[1mm] Our defence acts in step 2: audit $k$, redraw if it fails.
 
-  The first failure needs \hl{no adversary}: the provider just draws an unlucky key.
+  \vspace{1.5mm}
+  \footnotesize Out of scope: removing the watermark, stealing the key.
 \end{frame}
+\fi
 
 \begin{frame}{The watermark, and what it promises}
   \centering\small
@@ -220,7 +226,7 @@
 
 \begin{frame}{Attacking the audited keys}
   \small
-  The adversary of slide 2 knows everything except the key. Framing rate$/\alpha$ on 2500 victim keys, $\alpha=10^{-3}$ unless noted.
+  The adversary wants human text flagged. It knows the scheme and our audit rule, but not the key. Framing rate$/\alpha$ on 2500 victim keys, $\alpha=10^{-3}$ unless noted.
   \vspace{2mm}
 
   \centering
