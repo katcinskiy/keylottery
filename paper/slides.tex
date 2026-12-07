@@ -39,42 +39,25 @@
 
 \begin{frame}{Threat model: who can get a human falsely accused?}
   \centering
-  \resizebox{0.97\linewidth}{!}{%
   \begin{tikzpicture}[font=\small,
-      box/.style={draw=navy, rounded corners=2pt, line width=0.7pt, minimum height=11mm, minimum width=30mm, align=center, fill=navy!5},
-      arr/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, color=ink},
-      adv/.style={-{Stealth[length=2.2mm]}, dashed, line width=0.9pt, color=accent},
-      lab/.style={font=\footnotesize, color=ink, align=center},
-      alab/.style={font=\footnotesize\bfseries, color=accent, align=center}]
-    \node[box] (prov) at (0,3.2) {\textbf{Provider} (defender)\\ \footnotesize one secret key $k$};
-    \node[box] (llm)  at (7.0,3.2) {Watermarked LLM};
-    \node[box] (hum)  at (7.0,0) {\textbf{Human author}\\ \footnotesize writes text $x$};
-    \node[box, draw=blue, fill=blue!8] (det) at (12.6,1.6) {Detector $\mathsf{Det}_k$\\ \footnotesize threshold for FPR $\alpha$};
-    \node[box, minimum width=34mm] (ver) at (17.6,1.6) {University, platform\\ \footnotesize flag $=$ accusation};
-    \node[box, draw=accent, fill=accent!10] (adv) at (0,0) {\textbf{Adversary}\\ \footnotesize wants $x$ flagged};
-    \draw[arr] (prov) -- node[lab, above]{key $k$} (llm);
-    \draw[arr] (prov.north) -- ++(0,0.6) -| node[lab, pos=0.25, above]{key $k$} (det.north);
-    \draw[arr] (llm.east) -- node[lab, above, sloped]{marked text} (det.north west);
-    \draw[arr] (hum.east) -- node[lab, below, sloped]{human text $x$} (det.south west);
-    \draw[arr] (det) -- node[lab, above]{flag?} (ver);
-    \draw[adv] (adv) -- node[alab, above]{chooses the text} node[alab, below]{A1, A3} (hum);
-    \draw[adv] (adv.north east) -- node[alab, above, sloped, pos=0.55]{queries the model (A2)} (llm.south west);
-    \draw[adv, -] (adv.north) -- node[alab, left=2mm]{does not\\ know $k$} node[pos=0.5, font=\LARGE\bfseries, color=accent]{$\times$} (prov.south);
-    \draw[adv, -] (adv.south) -- ++(0,-0.8) -| node[alab, pos=0.25, below]{cannot query the detector} node[pos=0.78, font=\LARGE\bfseries, color=accent]{$\times$} (det.south);
-  \end{tikzpicture}}
-  \vspace{1mm}
+      bx/.style={draw=navy, rounded corners=2pt, line width=0.7pt, fill=navy!5, align=center, minimum height=15mm, text width=37mm, inner sep=3pt},
+      arr/.style={-{Stealth[length=2.4mm]}, line width=0.8pt, color=ink}]
+    \node[bx] (hum) at (0,0) {\textbf{Human text} $x$};
+    \node[bx, draw=blue, fill=blue!8] (det) at (4.9,0) {\textbf{Detector}\\ \footnotesize uses the provider's\\ secret key $k$};
+    \node[bx] (out) at (9.8,0) {\textbf{Flag $=$ accusation}\\ \footnotesize promised rate: $\alpha$};
+    \draw[arr] (hum) -- (det); \draw[arr] (det) -- (out);
+    \node[bx, draw=accent, fill=accent!10] (adv) at (0,-2.5) {\textbf{Adversary}\\ \footnotesize wants $x$ flagged};
+    \draw[arr, color=accent, dashed] (adv) -- node[right, font=\footnotesize\bfseries, color=accent]{chooses the text} (hum);
+    \node[bx, draw=ink, fill=white] (kn) at (4.9,-2.5) {\textbf{knows}\\ \footnotesize the scheme, our audit rule,\\ outputs of the model};
+    \node[bx, draw=ink, fill=white] (no) at (9.8,-2.5) {\textbf{does not have}\\ \footnotesize the key $k$,\\ access to the detector};
+  \end{tikzpicture}
+  \vspace{4mm}
 
   \small
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \textbf{Adversary knows} (Kerckhoffs): scheme, parameters, our audit rule, public reference text.
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \textbf{Out of scope:} removing the watermark, stealing the key.
-    \end{column}
-  \end{columns}
-  \vspace{1.5mm}
-  \centering The first failure needs \hl{no adversary}: the provider just draws an unlucky key.
+  Out of scope: removing the watermark, stealing the key.
+  \vspace{2mm}
+
+  The first failure needs \hl{no adversary}: the provider just draws an unlucky key.
 \end{frame}
 
 \begin{frame}{The watermark, and what it promises}
