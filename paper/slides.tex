@@ -142,11 +142,11 @@
 
   The pair ``\texttt{.\,The}'' is in \hl{28\%} of news texts: one coin flip, shared by all of them.
   \vspace{-1.5mm}
-  \[ \mathrm{Var}_k\,\bar z=\sum_{\text{pairs }u} a_u^2 \;\gg\; \frac{1}{n},\qquad\quad a_u=\frac{1}{n}\sum_{\text{texts }x\text{ that contain }u} \frac{1}{\sqrt{T_x}} \]
+  \[ \mathrm{Var}_k\,\bar z=\sum_u a_u^2 \;\gg\; \frac{1}{n},\qquad\quad a_u=\frac{1}{n}\sum_x \frac{\mathbf 1[u\in x]}{\sqrt{T_x}} \]
   \vspace{-4mm}
 
-  {\footnotesize $\bar z$: average $z$-score of the $n$ texts under key $k$; its variance over keys is the spread between keys\\
-  $a_u$: weight of the pair $u=$ (previous token, token)\quad$\cdot$\quad $T_x$: number of pairs in text $x$\par}
+  {\footnotesize $\bar z$: average $z$-score of the $n$ texts under key $k$\quad$\cdot$\quad $u$: a (previous token, token) pair\\
+  $\mathbf 1[u\in x]=1$ if text $x$ contains the pair $u$\quad$\cdot$\quad $T_x$: number of pairs in text $x$\par}
   \vspace{1.5mm}
 
   \raggedright
