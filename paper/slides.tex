@@ -201,6 +201,9 @@
 
 \begin{frame}{Audit: predict a key's FPR from public text}
   \centering
+  Under a bad key, human texts start \hl{several green pairs closer} to the threshold.
+  \vspace{4mm}
+
   \begin{tikzpicture}[font=\small,
       bx/.style={draw=navy, rounded corners=2pt, line width=0.6pt, fill=navy!5, align=center, minimum height=12mm, inner sep=4pt},
       arr/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, color=ink}]
@@ -220,9 +223,6 @@
     $T^R_x$ & number of the other pairs of text $x$ \\
     $c_\alpha(T_x)$ & detection threshold \\
   \end{tabular}
-  \vspace{4mm}
-
-  Under a bad key, human texts start \hl{several green pairs closer} to the threshold.
 \end{frame}
 
 \begin{frame}{Audit: the prediction holds on unseen text}
