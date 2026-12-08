@@ -281,9 +281,10 @@
 \begin{frame}{Attacking the audited keys}
   \small
   The adversary wants human text flagged. It knows the scheme and our audit rule, but not the key. Framing rate on 2500 victim keys, relative to the promised FPR.
-  \vspace{2mm}
+  \vspace{5mm}
 
-  \centering
+  \centering\normalsize
+  \renewcommand{\arraystretch}{1.25}
   \begin{tabular}{lcc}
     \toprule
     attack & random keys & audited keys \\
@@ -293,16 +294,10 @@
     A3: texts selected against the audit rule & 0.75--0.82$\times$ & \textcolor{blue}{0.13--0.65$\times$} \\
     \bottomrule
   \end{tabular}
-  \vspace{2mm}
-
-  \raggedright
-  \begin{itemize}
-    \item Audited keys are \hl{never easier to frame} (15/15 cells, $p\ge0.88$).
-    \item Stealing works against any key; the audit halves it on code, $\sim5\times$ less on Russian.
-    \item A1 needs a domain classifier and a stricter level for unknown text (not built).
-  \end{itemize}
 \end{frame}
 
+% Hidden: delete the \iffalse and \fi lines to restore this slide.
+\iffalse
 \begin{frame}{What if everybody watermarks?}
   \begin{columns}[c]
     \begin{column}{0.5\textwidth}
@@ -345,6 +340,7 @@
   \centering
   A person is exposed to the \hl{worst} key among the providers. Groups of audited keys stay below the ideal level.
 \end{frame}
+\fi
 
 \begin{frame}{Takeaways}
   \begin{itemize}\setlength\itemsep{3mm}
