@@ -199,4 +199,8 @@ all earlier results, with the analysis fixed here before the runs:
   the paraphrases and the share that ends with the end marker.
 - A pilot (2 keys, 32 prompts) is run first for timing and to test the code; its numbers are not used. The number of
   prompts per key may be lowered to 100 for compute reasons, decided from the pilot's timing alone.
+- Pilot outcome (2026-12-08, before the full run): in float16 the model with the merged adapter produced NaN
+  probabilities, so both paraphrasers run in bfloat16. About 1.5-1.9 s per text at batch 32 with 27 GiB peak; the full
+  run uses batch 64 and keeps 200 prompts per key. The adapted model often stops with the end-of-sequence token
+  without writing the end marker, so we also record the share of paraphrases that stop before the 512-token cap.
 - Code: `kl/paraphrase.py`, `kl/para_detect.py`, `explore/adaptive_final.py`, `slurm/21_adaptive.sbatch`.

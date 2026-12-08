@@ -7,7 +7,7 @@
 #SBATCH --account=mladen
 #SBATCH --partition=gpu
 #SBATCH --qos=normal
-#SBATCH --gres=shard:4
+#SBATCH --gres=shard:6
 #SBATCH --array=0-5
 # PREREGISTRATION.md 12a. Tasks 0-2: delta = 1 (texts of 11a); tasks 3-5: delta = 2 (generated here, same keys and prompts).
 source slurm/env.sh

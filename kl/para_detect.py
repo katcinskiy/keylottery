@@ -62,7 +62,8 @@ def main():
             out.append(dict(key=int(k), delta=float(d["delta"][rows[0]]), attack=m, n=int(len(rows)),
                             tpr={f"{a:g}": float(flag[:, j].mean()) for j, a in enumerate(ALPHAS)},
                             mean_T=float(T.mean()), mean_z=float(ns.z_of(G, np.maximum(T, 1)).mean()),
-                            frac_end_marker=None if m == "none" else float(para[m]["ended"][sel].mean())))
+                            frac_end_marker=None if m == "none" else float(para[m]["ended"][sel].mean()),
+                            frac_finished=None if m == "none" else float(para[m]["finished"][sel].mean())))
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     json.dump(dict(rows=out, alphas=ALPHAS.tolist(), gen=args.gen, para=args.para,
                    meta={m: json.load(open(f"{args.para}_{m}.json")) for m in MODES}), open(args.out, "w"))

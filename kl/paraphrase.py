@@ -77,7 +77,7 @@ def merge_lora(model, adapter_dir):
 
 
 def paraphrase(model, tok, texts, batch_size, seed, t0):
-    out, ended = [], []
+    out, ended, eos = [], [], []
     for i in range(0, len(texts), batch_size):
         torch.manual_seed(seed + i)
         enc = tok([build_prompt(tok, t) for t in texts[i:i + batch_size]], return_tensors="pt", padding=True).to("cuda")
@@ -86,13 +86,14 @@ def paraphrase(model, tok, texts, batch_size, seed, t0):
             gen = model.generate(**enc, max_new_tokens=512, temperature=1.0, do_sample=True,
                                  pad_token_id=tok.pad_token_id,
                                  stopping_criteria=StoppingCriteriaList([EndMarker(tok, n_in)]))
+        eos += (gen[:, n_in:] == tok.eos_token_id).any(1).tolist()
         for s in tok.batch_decode(gen[:, n_in:], skip_special_tokens=True):
             ended.append("[[END OF" in s)
             out.append(s.split("[[END OF")[0].strip())
         if (i // batch_size) % 10 == 0:
             print(f"  batch {i // batch_size + 1}/{-(-len(texts) // batch_size)}: {time.time() - t0:.0f}s, "
                   f"new tokens {gen.shape[1] - n_in}", flush=True)
-    return out, ended
+    return out, ended, eos
 
 
 def main():
@@ -101,7 +102,7 @@ def main():
     ap.add_argument("--out", required=True, help="output prefix")
     ap.add_argument("--n_prompts", type=int, default=200)
     ap.add_argument("--max_keys", type=int, default=0, help="pilot only: use the first few keys")
-    ap.add_argument("--batch_size", type=int, default=32)
+    ap.add_argument("--batch_size", type=int, default=64)
     ap.add_argument("--base_dir", default=os.environ.get("KL_LLAMA_DIR", ""))
     args = ap.parse_args()
     todo = [m for m in MODES if not os.path.exists(f"{args.out}_{m}.npz")]
@@ -128,7 +129,7 @@ def main():
     tok.padding_side = "left"
     if tok.pad_token is None:
         tok.pad_token = tok.unk_token
-    model = AutoModelForCausalLM.from_pretrained(base, dtype=torch.float16).cuda().eval()
+    model = AutoModelForCausalLM.from_pretrained(base, dtype=torch.bfloat16).cuda().eval()
     print(f"base {base} loaded ({time.time() - t0:.0f}s); adapter sha256 {sha[:16]}", flush=True)
     for mode in MODES:                                   # vanilla first: the merge is done in place
         if mode == "adaptive":
@@ -137,11 +138,12 @@ def main():
         if mode not in todo:
             continue
         t1 = time.time()
-        para, ended = paraphrase(model, tok, texts, args.batch_size, 4321, t0)
+        para, ended, eos = paraphrase(model, tok, texts, args.batch_size, 4321, t0)
         enc = [np.asarray(opt(p, add_special_tokens=False)["input_ids"], dtype=np.int32) for p in para]
         np.savez_compressed(f"{args.out}_{mode}.npz", flat=np.concatenate(enc) if enc else np.zeros(0, np.int32),
                             lens=np.array([len(e) for e in enc]), row=rows, key=d["key"][rows],
-                            prompt_idx=d["prompt_idx"][rows], delta=d["delta"][rows], ended=np.array(ended))
+                            prompt_idx=d["prompt_idx"][rows], delta=d["delta"][rows], ended=np.array(ended),
+                            finished=np.array(ended) | np.array(eos))
         with open(f"{args.out}_{mode}.jsonl", "w") as f:
             for r, src, p in zip(rows, texts, para):
                 f.write(json.dumps(dict(row=int(r), source=src, paraphrase=p)) + "\n")
@@ -150,7 +152,8 @@ def main():
                            adapter_sha256=sha, gen=args.gen, n_texts=len(rows), n_prompts=args.n_prompts,
                            batch_size=args.batch_size, sampling=dict(model.generation_config.to_diff_dict()),
                            call="max_new_tokens=512, temperature=1.0, do_sample=True (model card)",
-                           frac_end_marker=float(np.mean(ended)), mean_len=float(np.mean([len(e) for e in enc])),
+                           frac_end_marker=float(np.mean(ended)),
+                           frac_finished=float(np.mean(np.array(ended) | np.array(eos))), mean_len=float(np.mean([len(e) for e in enc])),
                            seconds=round(time.time() - t1, 1), gpu=torch.cuda.get_device_name(0),
                            gpu_peak_gib=round(torch.cuda.max_memory_allocated() / 2**30, 2)), f)
         print(f"{mode}: {len(para)} paraphrases in {time.time() - t1:.0f}s, end marker in {np.mean(ended):.3f}, "
