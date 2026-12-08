@@ -179,3 +179,24 @@ report except F5, which was pre-registered in the proposal:
 - `explore/aaronson_null.py` (2026-12-07, post hoc, after all other results were known): null of the exponential
   (Aaronson/Gumbel) scheme, idealised hash, uniq pairs, exact Gamma(T, 1) test, h in {1, 4}, the 5000 keys of the
   SynthID run, with KGW on the same keys and texts. No falsification criterion was fixed for it.
+
+### 12a. Adaptive paraphrase attack (fixed 2026-12-08, after the talk and before any paraphrase was generated)
+
+After the talk the instructor asked whether adaptive attacks were run. They were not. Added, post hoc with respect to
+all earlier results, with the analysis fixed here before the runs:
+- Attack: the released KGW-removal paraphraser of Diaa, Aremu and Lukas (2025), `DDiaa/WM-Removal-KGW-Llama-2-7B`
+  (a LoRA adapter on `meta-llama/Llama-2-7b-chat-hf`, trained with DPO on surrogate keys), with the prompt and
+  sampling of its model card. Baseline: the same base model, prompt and sampling without the adapter ("vanilla").
+  The attacker knows neither the key nor our gamma, delta and window (their training used gamma 0.5, bias 4, window 3).
+- Texts: the 11a texts (30 audited and 30 random keys, OPT-1.3B, delta = 1), the first 200 prompts per key, the
+  200 generated tokens; and the same keys and prompts at delta = 2 (`kl.generate`, same sampling seed).
+- Detection: rule uniq, exact binomial test, on the OPT tokenisation of the paraphrase (at most 512 scored pairs).
+- Reported, for delta in {1, 2}: mean TPR of each group with no attack, after the vanilla and after the adaptive
+  paraphrase; Delta = TPR(random) - TPR(audited) with a 95% bootstrap CI over keys (10000 resamples, as in 11a), at
+  alpha = 1e-3 (primary, the level of the report) and alpha = 1e-2 (the threshold of the attack paper).
+- Reading: the audit makes removal easier if, after the adaptive attack at alpha = 1e-3, Delta > 0 and its CI
+  excludes 0 for either delta; otherwise no difference is detected. No quality judge is run: we report the length of
+  the paraphrases and the share that ends with the end marker.
+- A pilot (2 keys, 32 prompts) is run first for timing and to test the code; its numbers are not used. The number of
+  prompts per key may be lowered to 100 for compute reasons, decided from the pilot's timing alone.
+- Code: `kl/paraphrase.py`, `kl/para_detect.py`, `explore/adaptive_final.py`, `slurm/21_adaptive.sbatch`.
