@@ -280,7 +280,7 @@
 
 \begin{frame}{Attacking the audited keys}
   \small
-  The adversary wants human text flagged. It knows the scheme and our audit rule, but not the key. Framing rate on 2500 victim keys, relative to the promised FPR.
+  The adversary wants human text flagged. It knows the scheme and our audit rule, but not the key.
   \vspace{5mm}
 
   \centering\normalsize
@@ -345,9 +345,9 @@
 \begin{frame}{Takeaways}
   \begin{itemize}\setlength\itemsep{3mm}
     \item The false-positive guarantee is an \hl{average over keys}. The deployed key can be 3--10$\times$ worse.
-    \item \hl{Window size} decides who is exposed: 4 tokens fix English text, not code or Russian. Same for KGW, SynthID-Text and Aaronson/Gumbel.
+    \item \hl{Window size} decides who is exposed: 4 tokens fix English text, not code or Russian. Consistent across several schemes.
     \item Unlucky keys are \hl{predictable} from public text. Audited keys reach the ideal level at $\alpha=10^{-3}$, cost about 1 point of TPR, and are not easier to attack.
-    \item What failed, and is reported: unaudited domains.
+    \item Limitation: the audit does not protect domains it was not run on.
   \end{itemize}
   \vspace{3mm}
   \centering Ask for an audit of the \hl{deployed key}, not only the scheme's guarantee.
