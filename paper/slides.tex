@@ -221,7 +221,6 @@
   \begin{tabular}{@{}r@{\hspace{3mm}}l@{}}
     $S^F_x(k)$ & green pairs of text $x$ among the frequent pairs $F$ \\
     $T^R_x$ & number of the other pairs of text $x$ \\
-    $c_\alpha(T_x)$ & detection threshold \\
   \end{tabular}
 \end{frame}
 
@@ -240,12 +239,33 @@
   \centering \textcolor{blue}{\textbf{Pre-registered test passed.}}
 \end{frame}
 
-\begin{frame}{Defence: deploy only keys with $\hat F_d\le\alpha$ in every domain}
+\begin{frame}{Defence: audit every key before it is deployed}
   \centering
-  \includegraphics[width=0.93\linewidth]{figs/fig_defence.pdf}
-  \raggedright\small
-  \begin{itemize}\setlength\itemsep{1pt}
-    \item $\alpha=10^{-3}$: 46\% of keys pass. 1-in-100 key: 2.7--10.2$\times$ $\to$ \hl{1.5--1.67$\times$} = ideal, in all 5 domains.
+  \begin{tikzpicture}[
+      bx/.style={draw=navy, rounded corners=2pt, line width=0.6pt, fill=navy!5, align=center, minimum height=13mm, inner sep=5pt},
+      arr/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, color=ink}]
+    \node[bx] (a) at (0,0) {draw a key $k$};
+    \node[bx] (b) at (3.8,0) {predict FPR $\hat F_d(k)$\\ in every domain $d$};
+    \node[bx] (c) at (8.1,0) {$\hat F_d(k)\le\alpha$\\ in every domain?};
+    \node[bx, draw=blue, fill=blue!8] (d) at (11.7,0) {deploy $k$};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c);
+    \draw[arr] (c) -- node[above, font=\small] {yes} (d);
+    \draw[arr, color=accent] (c.south) -- ++(0,-8mm) -| (a.south);
+    \node[text=accent, fill=white, inner sep=3pt] at (4.05,-1.45) {\textbf{no: reject, draw a new key}};
+  \end{tikzpicture}
+  \vspace{7mm}
+
+  At $\alpha=10^{-3}$, \hl{46\%} of random keys pass: about two draws per deployed key.
+\end{frame}
+
+\begin{frame}{Defence: ideal level at $\alpha=10^{-3}$, not at $10^{-2}$}
+  \centering
+  \includegraphics[width=0.95\linewidth]{figs/fig_defence.pdf}
+  \vspace{1mm}
+
+  \raggedright
+  \begin{itemize}\setlength\itemsep{2mm}
+    \item $\alpha=10^{-3}$, 1-in-100 key: 2.7--10.2$\times$ $\to$ \hl{1.5--1.67$\times$} = ideal, in all 5 domains.
     \item Detection cost: TPR 0.858 $\to$ 0.849. Tightening $\alpha$ instead costs 15 points.
     \item $\alpha=10^{-2}$: \hl{fails our pre-registered criterion} (1.17$\times$ vs.\ ideal 1.08; Russian 3.5$\times$: templates missing from the reference text).
   \end{itemize}
