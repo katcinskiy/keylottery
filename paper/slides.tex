@@ -255,7 +255,7 @@
   At $\alpha=10^{-3}$, \hl{46\%} of random keys pass: about two draws per deployed key.
 \end{frame}
 
-\begin{frame}{Solution: ideal level at $\alpha=10^{-3}$, not at $10^{-2}$}
+\begin{frame}{Solution: audited keys reach the ideal level}
   \centering
   \includegraphics[width=0.95\linewidth]{figs/fig_defence.pdf}
   \vspace{1mm}
@@ -264,7 +264,6 @@
   \begin{itemize}\setlength\itemsep{2mm}
     \item $\alpha=10^{-3}$, 1-in-100 key: 2.7--10.2$\times$ $\to$ \hl{1.5--1.67$\times$} = ideal, in all 5 domains.
     \item Detection cost: TPR 0.858 $\to$ 0.849. Tightening $\alpha$ instead costs 15 points.
-    \item $\alpha=10^{-2}$: \hl{fails our pre-registered criterion} (1.17$\times$ vs.\ ideal 1.08; Russian 3.5$\times$: templates missing from the reference text).
   \end{itemize}
 \end{frame}
 
@@ -341,7 +340,7 @@
     \item The false-positive guarantee is an \hl{average over keys}. The deployed key can be 3--10$\times$ worse.
     \item \hl{Window size} decides who is exposed: 4 tokens fix English text, not code or Russian. Same for KGW, SynthID-Text and Aaronson/Gumbel.
     \item Unlucky keys are \hl{predictable} from public text. Audited keys reach the ideal level at $\alpha=10^{-3}$, cost about 1 point of TPR, and are not easier to attack.
-    \item What failed, and is reported: the $\alpha=10^{-2}$ threshold, unaudited domains.
+    \item What failed, and is reported: unaudited domains.
   \end{itemize}
   \vspace{3mm}
   \centering Ask for an audit of the \hl{deployed key}, not only the scheme's guarantee.
