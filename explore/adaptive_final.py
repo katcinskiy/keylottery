@@ -32,7 +32,6 @@ for dl in (1, 2):
             if attack != "none":
                 o["frac_end_marker"] = float(np.mean([x["frac_end_marker"] for x in sel]))
                 o["frac_finished"] = float(np.mean([x["frac_finished"] for x in sel]))
-                o["gpu_hours"] = round(sum(m[attack]["seconds"] for m in meta) / 3600, 2)
             out[f"delta={dl}|{attack}|alpha={al}"] = o
             print(f"delta={dl} {attack:8s} alpha={al:5s}: random {o['tpr_random']:.3f} audited {o['tpr_audited']:.3f} "
                   f"diff {100 * o['delta']:+.1f} pts CI [{100 * o['ci95'][0]:+.1f}, {100 * o['ci95'][1]:+.1f}] "

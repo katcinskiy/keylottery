@@ -20,6 +20,7 @@ import time
 import numpy as np
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, StoppingCriteria, StoppingCriteriaList
+from transformers.utils import logging
 
 from .generate import MODEL as OPT_MODEL
 from .para_detect import MODES, NEW_TOKENS
@@ -76,9 +77,17 @@ def merge_lora(model, adapter_dir):
     return len(names), scale
 
 
-def paraphrase(model, tok, texts, batch_size, seed, t0):
-    out, ended, eos = [], [], []
-    for i in range(0, len(texts), batch_size):
+def paraphrase(model, tok, texts, batch_size, seed, t0, part):
+    """Paraphrase every text. Each batch has its own seed and is appended to the file `part`, so a job that
+    was killed continues from the last complete batch and gives the same output as an uninterrupted one."""
+    done = [json.loads(x) for x in open(part)] if os.path.exists(part) else []
+    done = done[:len(done) // batch_size * batch_size] if len(done) < len(texts) else done
+    with open(part, "w") as f:
+        for r in done:
+            f.write(json.dumps(r) + "\n")
+    if done:
+        print(f"  resuming after {len(done)} texts", flush=True)
+    for i in range(len(done), len(texts), batch_size):
         torch.manual_seed(seed + i)
         enc = tok([build_prompt(tok, t) for t in texts[i:i + batch_size]], return_tensors="pt", padding=True).to("cuda")
         n_in = enc["input_ids"].shape[1]
@@ -86,14 +95,18 @@ def paraphrase(model, tok, texts, batch_size, seed, t0):
             gen = model.generate(**enc, max_new_tokens=512, temperature=1.0, do_sample=True,
                                  pad_token_id=tok.pad_token_id,
                                  stopping_criteria=StoppingCriteriaList([EndMarker(tok, n_in)]))
-        eos += (gen[:, n_in:] == tok.eos_token_id).any(1).tolist()
-        for s in tok.batch_decode(gen[:, n_in:], skip_special_tokens=True):
-            ended.append("[[END OF" in s)
-            out.append(s.split("[[END OF")[0].strip())
+        eos = (gen[:, n_in:] == tok.eos_token_id).any(1).tolist()
+        new = [dict(paraphrase=s.split("[[END OF")[0].strip(), ended="[[END OF" in s, eos=bool(e))
+               for s, e in zip(tok.batch_decode(gen[:, n_in:], skip_special_tokens=True), eos)]
+        with open(part, "a") as f:
+            for r in new:
+                f.write(json.dumps(r) + "\n")
+        done += new
         if (i // batch_size) % 10 == 0:
             print(f"  batch {i // batch_size + 1}/{-(-len(texts) // batch_size)}: {time.time() - t0:.0f}s, "
                   f"new tokens {gen.shape[1] - n_in}", flush=True)
-    return out, ended, eos
+    assert len(done) == len(texts)
+    return [r["paraphrase"] for r in done], [r["ended"] for r in done], [r["eos"] for r in done]
 
 
 def main():
@@ -109,6 +122,7 @@ def main():
     if not todo:
         print("exists:", args.out)
         return
+    logging.set_verbosity_error()                        # one length warning per batch otherwise
     t0 = time.time()
     d = np.load(args.gen)
     ids, P = d["ids"].astype(np.int64), int(d["prompt_len"])
@@ -138,7 +152,7 @@ def main():
         if mode not in todo:
             continue
         t1 = time.time()
-        para, ended, eos = paraphrase(model, tok, texts, args.batch_size, 4321, t0)
+        para, ended, eos = paraphrase(model, tok, texts, args.batch_size, 4321, t0, f"{args.out}_{mode}.part.jsonl")
         enc = [np.asarray(opt(p, add_special_tokens=False)["input_ids"], dtype=np.int32) for p in para]
         np.savez_compressed(f"{args.out}_{mode}.npz", flat=np.concatenate(enc) if enc else np.zeros(0, np.int32),
                             lens=np.array([len(e) for e in enc]), row=rows, key=d["key"][rows],

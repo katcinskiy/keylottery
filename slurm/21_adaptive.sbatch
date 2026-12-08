@@ -15,7 +15,8 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 i=$((SLURM_ARRAY_TASK_ID % 3)); dl=$((SLURM_ARRAY_TASK_ID / 3 + 1)); N=${KL_N_PROMPTS:-200}
 if [ "$dl" = 1 ]; then gen=data/gen_power_$i.npz; else
   gen=data/gen_power_d2_$i.npz
-  "$PY" -m kl.generate --key_file results/power_keys_$i.json --deltas 2 --n_prompts 400 --out $gen --cache
+  # the login environment points HF_HUB_CACHE at the shared read-only cache; OPT-1.3B is in our own cache
+  HF_HUB_CACHE="$HF_HOME/hub" "$PY" -m kl.generate --key_file results/power_keys_$i.json --deltas 2 --n_prompts 400 --out $gen --cache
 fi
 "$PY" -m kl.paraphrase --gen $gen --n_prompts $N --out data/para_d${dl}_$i
 "$PY" -m kl.para_detect --gen $gen --para data/para_d${dl}_$i --out results/adaptive_d${dl}_$i.json
