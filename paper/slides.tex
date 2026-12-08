@@ -59,7 +59,7 @@
   \vspace{3mm}
 
   \small
-  Failure: $\mathrm{FPR}(k)\gg\alpha$ for the deployed key.\\[1mm] Our defence acts in step 2: audit $k$, redraw if it fails.
+  Failure: $\mathrm{FPR}(k)\gg\alpha$ for the deployed key.\\[1mm] Our solution acts in step 2: audit $k$, redraw if it fails.
 
   \vspace{1.5mm}
   \footnotesize Out of scope: removing the watermark, stealing the key.
@@ -239,7 +239,7 @@
   \centering \textcolor{blue}{\textbf{Pre-registered test passed.}}
 \end{frame}
 
-\begin{frame}{Defence: audit every key before it is deployed}
+\begin{frame}{Solution: audit every key before it is deployed}
   \centering
   \begin{tikzpicture}[
       bx/.style={draw=navy, rounded corners=2pt, line width=0.6pt, fill=navy!5, align=center, minimum height=13mm, inner sep=5pt},
@@ -258,7 +258,7 @@
   At $\alpha=10^{-3}$, \hl{46\%} of random keys pass: about two draws per deployed key.
 \end{frame}
 
-\begin{frame}{Defence: ideal level at $\alpha=10^{-3}$, not at $10^{-2}$}
+\begin{frame}{Solution: ideal level at $\alpha=10^{-3}$, not at $10^{-2}$}
   \centering
   \includegraphics[width=0.95\linewidth]{figs/fig_defence.pdf}
   \vspace{1mm}
