@@ -255,16 +255,25 @@
   At $\alpha=10^{-3}$, \hl{46\%} of random keys pass: about two draws per deployed key.
 \end{frame}
 
-\begin{frame}{Solution: audited keys reach the ideal level}
+\begin{frame}{Solution: results}
   \centering
-  \includegraphics[width=0.95\linewidth]{figs/fig_defence.pdf}
-  \vspace{1mm}
+  \includegraphics[width=0.97\linewidth]{figs/fig_defence_talk.pdf}
+  \vspace{2mm}
 
-  \raggedright
-  \begin{itemize}\setlength\itemsep{2mm}
-    \item $\alpha=10^{-3}$, 1-in-100 key: 2.7--10.2$\times$ $\to$ \hl{1.5--1.67$\times$} = ideal, in all 5 domains.
-    \item Detection cost: TPR 0.858 $\to$ 0.849. Tightening $\alpha$ instead costs 15 points.
-  \end{itemize}
+  \small
+  \begin{tabular}{lccccc}
+    \toprule
+    1-in-100 key, FPR$/\alpha$ & News & Wikipedia & Lists & Code & Russian \\
+    \midrule
+    all keys & 2.7 & 3.0 & 2.7 & 5.2 & 10.2 \\
+    keys that pass the audit & \hl{1.7} & \hl{1.7} & \hl{1.7} & \hl{1.5} & \hl{1.5} \\
+    \textcolor{ink!60}{best possible} & \textcolor{ink!60}{1.7} & \textcolor{ink!60}{1.7} & \textcolor{ink!60}{1.7} & \textcolor{ink!60}{1.7} & \textcolor{ink!60}{1.7} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{3mm}
+
+  \normalsize
+  Watermarked text still detected: 85.8\% $\to$ \textcolor{blue}{\textbf{84.9\%}}.
 \end{frame}
 
 \begin{frame}{Attacking the audited keys}
