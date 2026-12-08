@@ -28,7 +28,7 @@
 \title{Audit the Deployed Key, Not the Scheme}
 \subtitle{Per-key false positives of LLM text watermarks}
 \author{Alexander Yukhimchuk}
-\institute{ML8502 Machine Learning Security $\cdot$ MBZUAI}
+\institute{ML8502 Machine Learning Security}
 \date{}
 
 \begin{document}
@@ -127,9 +127,6 @@
   \vspace{3mm}
   \centering\small
   On average the promise holds (\textcolor{blue}{below 1}). One key in 100 is \hl{3--10$\times$} above it.
-  \vspace{1.5mm}
-
-  $10^5$ texts checked: \textcolor{blue}{\textbf{100}} false accusations promised $\;\to\;$ \hl{$\approx$570} with the 1-in-100 key on code.
 \end{frame}
 
 \begin{frame}{Why: a frequent pair has the same colour in every text}
@@ -343,10 +340,9 @@
 \fi
 
 \begin{frame}{Takeaways}
-  \begin{itemize}\setlength\itemsep{3mm}
+  \begin{itemize}\setlength\itemsep{5mm}
     \item The false-positive guarantee is an \hl{average over keys}. The deployed key can be 3--10$\times$ worse.
-    \item \hl{Window size} decides who is exposed: 4 tokens fix English text, not code or Russian. Consistent across several schemes.
-    \item Unlucky keys are \hl{predictable} from public text. Audited keys reach the ideal level at $\alpha=10^{-3}$, cost about 1 point of TPR, and are not easier to attack.
+    \item Unlucky keys are \hl{predictable} from public text.
     \item Limitation: the audit does not protect domains it was not run on.
   \end{itemize}
   \vspace{3mm}
