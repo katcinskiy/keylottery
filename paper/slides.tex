@@ -280,7 +280,7 @@
 
 \begin{frame}{Attacking the audited keys}
   \small
-  The adversary wants human text flagged. It knows the scheme and our audit rule, but not the key. Framing rate$/\alpha$ on 2500 victim keys, $\alpha=10^{-3}$ unless noted.
+  The adversary wants human text flagged. It knows the scheme and our audit rule, but not the key. Framing rate on 2500 victim keys, relative to the promised FPR.
   \vspace{2mm}
 
   \centering
@@ -288,7 +288,7 @@
     \toprule
     attack & random keys & audited keys \\
     \midrule
-    A1: unaudited domain (code, $\alpha=10^{-2}$) & 4.15$\times$ & 4.25$\times$ \hl{(breaks it)} \\
+    A1: unaudited domain (code) & 4.15$\times$ & 4.25$\times$ \hl{(breaks it)} \\
     A2: stolen colours of top $10^4$ pairs & 16--37$\times$ & \textcolor{blue}{8--17$\times$} \\
     A3: texts selected against the audit rule & 0.75--0.82$\times$ & \textcolor{blue}{0.13--0.65$\times$} \\
     \bottomrule
