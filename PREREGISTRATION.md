@@ -210,4 +210,8 @@ all earlier results, with the analysis fixed here before the runs:
   seed, so the remaining batches were run on 2026-12-13 with the same code and settings; the only change is that the
   loader drops a last line that was cut short. They were resubmitted before any detection result of the full run
   was looked at.
+- Correction (2026-12-13, before any detection result of the full run was looked at): "gamma 0.5, bias 4, window 3"
+  above are the settings of the main experiments of the attack paper (its Appendix A.8). The model card of the
+  released adapter does not state the watermark settings it was trained with. Either way our gamma, delta and window
+  are not known to the attack.
 - Code: `kl/paraphrase.py`, `kl/para_detect.py`, `explore/adaptive_final.py`, `slurm/21_adaptive.sbatch`, `slurm/21b_adaptive_merge.sbatch`.
