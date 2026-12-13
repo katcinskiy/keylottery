@@ -44,4 +44,7 @@ Direct detection cost of audited keys: `explore/select_power_keys.py`, `slurm/16
 - `explore/synthid_null.py`: SynthID-Text null and F5; `explore/gamma_sweep.py`: green-list fraction;
   `explore/aaronson_null.py`: null of the exponential (Aaronson/Gumbel) scheme;
   `explore/many_providers.py`: several detectors on one text; `explore/power_final.py`: measured detection cost.
+- `kl/paraphrase.py`, `kl/para_detect.py`, `explore/adaptive_final.py`, `slurm/21_adaptive.sbatch`,
+  `slurm/21b_adaptive_merge.sbatch`: adaptive paraphrase attack (released KGW paraphraser of Diaa et al., 2025) on
+  audited and random keys (`results/adaptive_final.json`, `results/adaptive_d*_*.json`).
 - `explore/final_figs.py`, `explore/pareto_final.py`: figures of `paper/main.tex` (report) and `paper/slides.tex` (talk).
