@@ -77,14 +77,29 @@ def merge_lora(model, adapter_dir):
     return len(names), scale
 
 
+def load_part(part, batch_size, n_texts):
+    """Paraphrases already on disk, cut back to whole batches. A last line cut short by a killed job is dropped.
+    The file is rewritten through a temporary file, so a failed write cannot lose what is there."""
+    done = []
+    if os.path.exists(part):
+        for x in open(part):
+            try:
+                done.append(json.loads(x))
+            except json.JSONDecodeError:
+                break
+    if len(done) < n_texts:
+        done = done[:len(done) // batch_size * batch_size]
+    with open(part + ".tmp", "w") as f:
+        for r in done:
+            f.write(json.dumps(r) + "\n")
+    os.replace(part + ".tmp", part)
+    return done
+
+
 def paraphrase(model, tok, texts, batch_size, seed, t0, part):
     """Paraphrase every text. Each batch has its own seed and is appended to the file `part`, so a job that
     was killed continues from the last complete batch and gives the same output as an uninterrupted one."""
-    done = [json.loads(x) for x in open(part)] if os.path.exists(part) else []
-    done = done[:len(done) // batch_size * batch_size] if len(done) < len(texts) else done
-    with open(part, "w") as f:
-        for r in done:
-            f.write(json.dumps(r) + "\n")
+    done = load_part(part, batch_size, len(texts))
     if done:
         print(f"  resuming after {len(done)} texts", flush=True)
     for i in range(len(done), len(texts), batch_size):

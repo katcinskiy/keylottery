@@ -203,4 +203,11 @@ all earlier results, with the analysis fixed here before the runs:
   probabilities, so both paraphrasers run in bfloat16. About 1.5-1.9 s per text at batch 32 with 27 GiB peak; the full
   run uses batch 64 and keeps 200 prompts per key. The adapted model often stops with the end-of-sequence token
   without writing the end marker, so we also record the share of paraphrases that stop before the 512-token cap.
-- Code: `kl/paraphrase.py`, `kl/para_detect.py`, `explore/adaptive_final.py`, `slurm/21_adaptive.sbatch`.
+- Interruptions (2026-12-08): the full run stopped twice. The first time the delta = 2 tasks could not load
+  OPT-1.3B (the job environment pointed at a read-only model cache); the second time every running task died with
+  `OSError: Disk quota exceeded` when the home quota of the cluster was reached. By then all vanilla paraphrases and
+  61% of the adaptive ones were on disk. The paraphrase step appends each batch to a file and every batch has its own
+  seed, so the remaining batches were run on 2026-12-13 with the same code and settings; the only change is that the
+  loader drops a last line that was cut short. They were resubmitted before any detection result of the full run
+  was looked at.
+- Code: `kl/paraphrase.py`, `kl/para_detect.py`, `explore/adaptive_final.py`, `slurm/21_adaptive.sbatch`, `slurm/21b_adaptive_merge.sbatch`.
