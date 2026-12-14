@@ -65,7 +65,7 @@ Aa, ma = load("results/audit")
 Ks = kept_sets(Aa, ma)
 
 # audit prediction (public text) against the counted FPR on unseen text, alpha = 1e-2
-fig = plt.figure(figsize=(6.75, 1.83), layout="constrained")
+fig = plt.figure(figsize=(6.75, 1.67), layout="constrained")
 axs = [fig.add_subplot(1, 5, 1)]
 axs += [fig.add_subplot(1, 5, i, sharex=axs[0], sharey=axs[0]) for i in (2, 3, 4)] + [fig.add_subplot(1, 5, 5)]
 ai, a2 = 0, 1e-2
@@ -105,7 +105,7 @@ fig.legend(handles=hs, loc="outside upper center", ncol=4, **LEG)
 save(fig, "fig_audit.pdf")
 
 # ranked per-key FPR on unseen text at alpha = 1e-3: all keys against audited keys
-fig, axs = plt.subplots(1, 5, figsize=(6.75, 1.83), sharey=True, layout="constrained")
+fig, axs = plt.subplots(1, 5, figsize=(6.75, 1.67), sharey=True, layout="constrained")
 ai = 1
 for di, (d, ax) in enumerate(zip(DOMS, axs)):
     nn = ma["n"][f"{d}/e2"]
