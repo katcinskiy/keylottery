@@ -1,11 +1,12 @@
 """Key pool (Aremu et al.) with the exact binomial per-key test at the Sidak level, from the per-text z saved by key_pool.py.
 Same test as for the other methods of Table 2 of the paper. Run: uv run --with numpy,scipy python explore/key_pool_exact.py"""
-import json, numpy as np
+import json, os, sys, numpy as np
 from scipy.stats import binom
+sys.path.insert(0, os.getcwd())
 from kl.common import GAMMA, DOMAINS
 from kl.nullstats import crit_table
 Z = np.load("results/key_pool_prf_z.npz")
-T = {d: np.load(f"data/{d}_e2.npz")["ids"][:, 3:] for d in DOMAINS}          # T = distinct pairs per text
+T = {d: np.load(f"data/{d}_e2.npz")["ids"][:, 3:] for d in DOMAINS}          # token ids from position 3 on; T_uniq counts the distinct pairs
 def T_uniq(ids):
     codes = ids[:, :-1].astype(np.int64) * 50272 + ids[:, 1:]
     return np.array([len(np.unique(r)) for r in codes])

@@ -70,6 +70,8 @@ def main():
                   open(a.out + ".json", "w"), indent=1)
         return
     jobs = [(w, d) for w in ("e2", "e1") for d in DOMAINS]
+    if not 0 <= a.task < len(jobs):
+        ap.error(f"--task must be in 0..{len(jobs) - 1} (or use --merge)")
     which, d = jobs[a.task]
     keys = make_keys(a.K + 1, seed=2028)[1:]
     X = load_sets(which)[d]

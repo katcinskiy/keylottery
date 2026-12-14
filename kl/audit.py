@@ -11,7 +11,7 @@ Per key (exact transformers lefthash colours, h = 1, rule uniq, exact binomial t
     text of the domain and picks the 100 pool texts most likely to be flagged under this key; we record how many of them
     are flagged.
 
-  python -m kl.audit --shard i --nshards S --workers W      -> results/audit/shard_<i>.npz
+  python -m kl.audit --shard i --nshards S --workers W      -> results/audit/shard_<i>.npz (i with two digits)
 """
 import argparse
 import json

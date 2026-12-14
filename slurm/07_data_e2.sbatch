@@ -7,7 +7,7 @@
 #SBATCH --partition=cpu
 source slurm/env.sh
 # unseen far-away eval texts E2; same post-save abort tolerance as 01_data
-# HF streaming without a token once hung on the network for 30 min (job 44629, code): per-source timeout + retries;
+# HF streaming without a token can hang on the network: per-source timeout and retries;
 # finished sources are skipped (build_e2 returns if the file exists)
 export HF_HUB_DOWNLOAD_TIMEOUT=60 HF_HUB_ETAG_TIMEOUT=60
 for s in news wiki_en lists code wiki_ru; do

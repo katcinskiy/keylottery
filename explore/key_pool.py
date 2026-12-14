@@ -19,7 +19,7 @@ import numpy as np
 from scipy.stats import norm, binom
 
 sys.path.insert(0, os.getcwd())
-from kl.common import GAMMA, DOMAINS, make_keys, tuple_codes, Colourer
+from kl.common import GAMMA, DOMAINS, make_keys, Colourer
 from kl.nullstats import TextSets
 
 OUT = "results/key_pool_prf"

@@ -52,7 +52,8 @@ All commands are run from the root of the repository. The number in the third co
 |---|---|---|---|
 | Figure 1 | `explore/teaser_data.py` | – | `results/teaser_news.json` |
 | Figure 2 and Section 5.2: 1000 fresh keys on unseen text, masking | `kl/data_e2.py`, `kl/run_screen.py` | 07, 08 | `results/screen_h1_lefthash_K1000.json` |
-| Section 5.2: check of Proposition 3.3, fixed green list, per-key calibration | `kl/data.py`, `kl/run_null.py`, `kl/analyze.py`, `kl/claims.py` | 01, 02, 06 | `results/null_*.json`, `report/claims.json` (C3), `report/*_theory.csv`, `report/*_calibration.csv` |
+| Section 5.2: 95% interval of the 1-in-100 key | `explore/quantile_interval.py` | – | printed |
+| Section 5.2: check of Proposition 3.3, fixed green list, per-key calibration | `kl/data.py`, `kl/run_null.py`, `kl/analyze.py`, `kl/claims.py` | 01, 02, 05, 06 | `results/null_*.json`, `report/claims.json` (C3), `report/*_theory.csv`, `report/*_calibration.csv` |
 | Section 5.2: unwatermarked model text | `kl/generate.py`, `kl/power.py` | 03, 04 | `results/null_opt0_h1_lefthash_K1000.json` |
 | Table 1: window size, SelfHash, MinHash; Appendix D: near-duplicate texts | `explore/window_sweep.py`, `explore/window_sweep_f5.py` | – | `results/window_sweep_prf.json`, `results/window_sweep_f5_prf.json` |
 | Table 1: SynthID-Text, exponential scheme | `explore/synthid_null.py`, `explore/aaronson_null.py` | 17, 17b, 20, 20b | `results/synthid_null.json`, `results/aaronson_null.json` |
@@ -72,6 +73,8 @@ regression check.
 `report/claims.json` (C0–C9), `report/screening.json` (S1–S7) and `report/audit.json` (F1, F2, F4) store, for each
 check, the measured numbers, the criterion and the outcome.
 
+The side check with the Qwen2.5 tokenizer in Section 5.2 was run interactively; this repository has no script for it.
+
 ## Running
 
 The jobs are written for a Slurm cluster. `slurm/env.sh` is sourced by every job; it reads
@@ -85,6 +88,12 @@ from the environment variable `SBATCH_ACCOUNT`.
 `bash slurm/submit.sh` chains the first jobs (data, per-key statistics, generation, detection); the other jobs are
 submitted by hand, in the order of their numbers.
 
+The scripts without a job are run directly, for example `python explore/window_sweep.py`. They read the arrays
+written by the jobs: `key_pool.py`, `key_pool_lefthash.py` and `window_sweep.py` need the texts of jobs 01 and 07;
+`key_pool_exact.py` runs after `key_pool.py`; `window_sweep_f5.py` and job 18 run after `window_sweep.py`;
+`teaser_data.py` and `quantile_interval.py` run after job 08, `power_final.py` after job 16, and `paper_figs.py`
+last.
+
 ## Tests
 
 ```bash
@@ -92,11 +101,11 @@ python -m pytest tests
 ```
 
 This runs the two unit tests: `tests/test_nullstats.py` (per-key statistics, variance formula and prediction on
-synthetic text) and `tests/test_generate_cache.py` (cached green lists during generation). In addition,
-`python -m tests.test_exact_var` prints the comparison of the variance formula for green lists of fixed size with the
-measured variance, `python -m tests.pipeline_synth` runs the pipeline end to end on synthetic data, and
-`python -m tests.crosscheck_bruteforce` compares our detector scores with a brute-force computation based on
-transformers (it needs the data).
+synthetic text) and `tests/test_generate_cache.py` (cached green lists during generation). In addition, `python -m
+tests.test_exact_var` prints the comparison of the variance formula for green lists of fixed size with the measured
+variance (slow: 400 keys with the green lists of transformers; `slurm/00_selftest.sbatch` runs it), `python -m
+tests.pipeline_synth` runs the pipeline end to end on synthetic data, and `python -m tests.crosscheck_bruteforce`
+compares our detector scores with a brute-force computation based on transformers (it needs the data).
 
 ## Citation
 

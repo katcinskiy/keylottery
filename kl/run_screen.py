@@ -9,7 +9,6 @@ import json
 import os
 import time
 
-import numpy as np
 
 from .common import DOMAINS, make_keys
 from .data import load_source

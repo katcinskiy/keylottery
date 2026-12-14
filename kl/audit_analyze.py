@@ -96,6 +96,7 @@ def perm_p(a, b, rng, B=10000):
 def f4(A, m, K):
     rng = np.random.default_rng(0)
     aud = K["primary|0.001"]
+    # audited victims against all victims: the second group contains the first, which makes the test conservative
     va, vr = aud[VIC], np.ones(2500, bool)
     res, bad = {}, []
     # A3: no queries, select by flag rate over the adversary's own audited keys

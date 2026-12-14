@@ -10,7 +10,7 @@ import time
 import numpy as np
 from scipy.stats import chi2
 
-from kl.common import GAMMA, START, VOCAB_SIZE, WINDOW, make_keys, prf_ranks, tuple_codes, split_code
+from kl.common import GAMMA, VOCAB_SIZE, WINDOW, make_keys, prf_ranks, tuple_codes, split_code
 from kl import nullstats as ns
 
 

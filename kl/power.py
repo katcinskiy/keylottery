@@ -14,7 +14,7 @@ import time
 import numpy as np
 from scipy.stats import norm
 
-from .common import DOMAINS, GAMMA, START, VOCAB_SIZE, Colourer, make_keys, tuple_codes
+from .common import DOMAINS, START, Colourer, make_keys, tuple_codes
 from .data import load_source
 from . import nullstats as ns
 

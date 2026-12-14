@@ -15,7 +15,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from scipy.stats import binom
 
 DOM_LABEL = {"news": "news (C4)", "wiki_en": "Wikipedia EN", "lists": "Wikipedia lists", "code": "Python code",
              "wiki_ru": "Wikipedia RU", "opt0": "OPT text, δ=0"}

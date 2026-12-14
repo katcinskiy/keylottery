@@ -27,7 +27,7 @@ from .para_detect import MODES, NEW_TOKENS
 
 BASE = "meta-llama/Llama-2-7b-chat-hf"
 ADAPTER = "DDiaa/WM-Removal-KGW-Llama-2-7B"
-SHARED = "/datasets/huggingface/hub/models--meta-llama--Llama-2-7b-chat-hf/snapshots/*/"
+SHARED = os.environ.get("KL_BASE_MODEL_GLOB", "")       # local snapshot of BASE, if the cluster has one
 
 # verbatim from the model card of the adapter
 SYSTEM_PROMPT = (

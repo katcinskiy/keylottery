@@ -9,7 +9,7 @@ import numpy as np
 from scipy.stats import binom
 
 sys.path.insert(0, os.getcwd())
-from kl.common import GAMMA, make_keys, Colourer
+from kl.common import make_keys, Colourer
 from kl.nullstats import TextSets, crit_table
 
 DOMS = ["wiki_ru", "code"]

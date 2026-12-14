@@ -22,7 +22,8 @@ __pycache__/
 /report/*.md
 /report/*.ipynb
 /report/*.txt
-/report/pitch/
+/report/*/
+!/report/fig/
 /report/fig/fig6_*
 /explore/fig_screening.py
 *_staleE2*

@@ -18,7 +18,6 @@ Theory checked here (colours = i.i.d. Bernoulli(gamma) over keys):
 If every scored tuple has document frequency <= e and all T_x are equal, Var_k(zbar) <= e.
 """
 import json
-import os
 import time
 
 import numpy as np

@@ -19,7 +19,8 @@ F5: "at SynthID's window and at h = 4, the index of dispersion of per-key flags 
 template effect.  Run here with 5000 keys (make_keys(5001, seed=2028)[1:], the final keys), E2 and E1, filter
 drop_all from explore/window_sweep_f5.py.
 
-  python explore/synthid_null.py [--check] [--K 5000]      (Slurm: slurm/17_synthid.sbatch)
+  python explore/synthid_null.py [--check] [--K 5000] [--task i | --merge]
+  (Slurm: slurm/17_synthid.sbatch, then slurm/17b_synthid_merge.sbatch)
 Outputs: results/synthid_null.json, results/synthid_null.npz
 """
 import argparse, json, os, sys, time

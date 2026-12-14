@@ -8,7 +8,7 @@ import sys
 
 import numpy as np
 
-from kl.common import DOMAINS, GAMMA, VOCAB_SIZE, WINDOW, make_keys, prf_ranks
+from kl.common import DOMAINS, GAMMA, VOCAB_SIZE, make_keys, prf_ranks
 from tests.test_nullstats import synthetic_domain
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

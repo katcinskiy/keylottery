@@ -12,7 +12,7 @@ from scipy.stats import binom
 
 sys.path.insert(0, os.getcwd())
 sys.path.insert(0, os.path.join(os.getcwd(), "explore"))
-from kl.common import VOCAB_SIZE, DOMAINS, make_keys
+from kl.common import VOCAB_SIZE, make_keys
 from window_sweep import Corpus, splitmix64, dispersion, load_sets, U64
 
 GAMMAS, HS, ALPHAS = [0.1, 0.25, 0.5], [1, 4], [1e-2, 1e-3]

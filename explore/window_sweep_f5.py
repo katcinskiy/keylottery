@@ -186,7 +186,7 @@ class AnchoredCorpus(Corpus):
         return T2, np.rint(G2)
 
     def score_both(self, keys, seed=True):
-        n, K = self.n, len(keys)
+        K = len(keys)
         crit = CRIT[np.minimum(self.T, CRIT.shape[0] - 1)]
         sd = np.sqrt(GAMMA * (1 - GAMMA) * self.T)
         out = dict(ngram_flags=np.zeros((K, crit.shape[1]), np.int64), ngram_zbar=np.zeros(K))
