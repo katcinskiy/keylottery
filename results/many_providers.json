@@ -1,6 +1,6 @@
 {
  "meta": {
-  "note": "\"What if everybody watermarks?\" (Nils, pitch).  A human text is checked by M providers, each with its own random",
+  "note": "Several providers (Section 5.4 and Appendix D of the paper).  A human text is checked by M providers, each with its own random",
   "B": 4000,
   "Ms": [
    1,

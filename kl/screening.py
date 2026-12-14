@@ -1,7 +1,7 @@
 """
-Key-screening follow-up (CLAUDE.md Section 9), written before the runs.
+Key screening: selection of keys by their mean z score on reference text, and the checks S1-S7.
   python -m kl.screening --select     -> results/screen_gen_keys.json (+ _union.json for kl.generate --key_file)
-  python -m kl.screening              -> report/screening.json (S1-S5 verdicts) and a printed summary
+  python -m kl.screening              -> report/screening.json (checks S1-S5) and a printed summary
 """
 import argparse
 import json
@@ -15,7 +15,7 @@ from .common import DOMAINS
 RUN = "results/screen_h1_lefthash_K1000"
 Q_PRIMARY, Q_ALL = 0.2, (0.2, 0.5)
 ALPHAS_S1 = (1e-2, 1e-3)
-MASK_LOSS_PP = 0.087          # mask0.01 vs uniq TPR loss at delta=1, rho=0, alpha=1e-4 (Section-6 run)
+MASK_LOSS_PP = 0.087          # mask0.01 vs uniq TPR loss at delta=1, rho=0, alpha=1e-4 (first run, results/power.json)
 
 
 def load(run=RUN):
@@ -58,7 +58,7 @@ def select(A, m, out="results/screen_gen_keys.json"):
     keys = np.array(m["keys"])
     k = kept(score(A, m, "uniq"), Q_PRIMARY)
     rng = np.random.default_rng(7)
-    screened = rng.choice(keys[k], 10, replace=False).tolist()      # screened draw first (pre-registered)
+    screened = rng.choice(keys[k], 10, replace=False).tolist()      # screened draw first
     random = rng.choice(keys, 10, replace=False).tolist()
     union = sorted(set(screened) | set(random))
     json.dump(dict(screened=screened, random=random, q=Q_PRIMARY, rng_seed=7), open(out, "w"), indent=1)
@@ -176,7 +176,7 @@ def main():
         select(A, m)
         return
     S5 = s1_s5(A, m, "mask0.01", "S5")
-    S5["verdict"] = "reported (no pass/fail)"           # pre-registration: S5 has no pass/fail
+    S5["verdict"] = "reported (no pass/fail)"           # S5 has no pass/fail criterion
     out = dict(S1=s1_s5(A, m, "uniq", "S1"), S2=s2(A, m), S3=s3(), S4=s4(A, m), S5=S5,
                S6=s1_s5(A, m, "uniq", "S6 (flag score)", s=score_flags(A, m)), S7=s7(A, m),
                keys=dict(n=len(m["keys"]), seed=m.get("key_seed"), entropy_cost_bits=float(np.log2(1 / Q_PRIMARY))))

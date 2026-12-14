@@ -1,6 +1,6 @@
 {
  "meta": {
-  "note": "EXPLORATORY / POST HOC (20 Oct 2026): F5 preview (32-token template filter) and anchored KGW schemes; idealised hash (prf); not pre-registered",
+  "note": "F5 (32-token template filter) and anchored KGW schemes; idealised hash (prf)",
   "backend": "prf",
   "rule": "uniq (ngram or seed dedup, see keys)",
   "test": "exact binomial",

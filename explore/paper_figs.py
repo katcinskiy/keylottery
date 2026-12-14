@@ -1,6 +1,5 @@
 # Figures of the paper, drawn at their printed size (column 3.25 in, text width 6.75 in), so that the
-# text of a figure has the size of the text of the paper. Same data and quantities as explore/proposal_figs.py
-# (lottery), explore/final_figs.py (audit, defence) and explore/pareto_final.py (Pareto).
+# text of a figure has the size of the text of the paper.
 #   uv run --no-project --with numpy,scipy,matplotlib python explore/paper_figs.py [output folder]
 # Axis labels are short ("Rank", "Ratio", "Score"); the captions of the paper say what they mean.
 import json, os, sys

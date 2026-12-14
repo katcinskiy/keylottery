@@ -1,8 +1,8 @@
 # sourced by every job: python env, caches, provenance
 set -euo pipefail
 cd "${KL_DIR:-$HOME/keylottery}"
-export PY="${KL_PY:-/shared/home/alexander.yukhimchuk/miniconda3/envs/venv/bin/python}"
-# login-node HF_HOME=/datasets/huggingface is read-only on compute nodes; Lab 4 used this cache (OPT-1.3B is there)
+export PY="${KL_PY:-python}"
+# login-node HF_HOME=/datasets/huggingface is read-only on compute nodes, so the jobs use their own cache
 export HF_HOME="${KL_HF_HOME:-$HOME/hf_cache}"
 export PYTHONPATH="$PWD" PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
 mkdir -p logs results data report

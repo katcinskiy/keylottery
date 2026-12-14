@@ -1,5 +1,5 @@
 """
-Adaptive paraphrase attack, audited vs random keys (PREREGISTRATION.md 12a, fixed before the runs).
+Adaptive paraphrase attack, audited vs random keys (attack A4 of the paper).
 Mean TPR per group with no attack / vanilla / adaptive paraphrase, and Delta = TPR(random) - TPR(audited) with a 95%
 bootstrap CI over keys, at alpha in {1e-3, 1e-2} and delta in {1, 2}; rule uniq, exact test.
   python explore/adaptive_final.py   -> results/adaptive_final.json

@@ -2,8 +2,8 @@
 Correctness checks that need torch/transformers (run on the cluster):
   1. our lefthash colours == transformers' WatermarkLogitsProcessor green lists (several keys)
   2. our all-token z == transformers' WatermarkDetector z on human text
-  3. our first 2,000 eval texts == the Lab 04 texts (if the Lab 04 data cache is given)
-  python -m kl.checks [--lab4_data /path/to/lab04/data]
+  3. our first 2,000 eval texts == the texts of the pilot study (if its data cache is given)
+  python -m kl.checks [--pilot_data /path/to/pilot/data]
 Writes results/checks.json.
 """
 import argparse
@@ -58,27 +58,27 @@ def check_detector(n=300, key=DEFAULT_KEY):
     return dict(texts=int(n), max_abs_dz=float(np.max(np.abs(z - z_ref))), mean_z=float(z.mean()))
 
 
-def check_lab4_texts(lab4_dir):
+def check_pilot_texts(pilot_dir):
     out = {}
     for d in DOMAINS:
-        p = os.path.join(lab4_dir, f"{d}.npz")
+        p = os.path.join(pilot_dir, f"{d}.npz")
         if not os.path.exists(p):
             out[d] = "missing"
             continue
         old = np.load(p)["ids"].astype(np.int64)
         ev, _ = load_source(d)
         n = min(len(old), len(ev))
-        out[d] = dict(lab4=int(len(old)), compared=int(n), identical=bool(np.array_equal(old[:n], ev[:n])))
+        out[d] = dict(pilot=int(len(old)), compared=int(n), identical=bool(np.array_equal(old[:n], ev[:n])))
     return out
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--lab4_data", default=None)
+    ap.add_argument("--pilot_data", default=None)
     args = ap.parse_args()
     res = dict(colours=check_colours(make_keys(1000)[:4]), detector=check_detector())
-    if args.lab4_data:
-        res["lab4_texts"] = check_lab4_texts(args.lab4_data)
+    if args.pilot_data:
+        res["pilot_texts"] = check_pilot_texts(args.pilot_data)
     os.makedirs("results", exist_ok=True)
     with open("results/checks.json", "w") as f:
         json.dump(res, f, indent=1)

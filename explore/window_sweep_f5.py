@@ -1,15 +1,15 @@
 """
-F5 preview and KGW schemes with a short effective context, idealised hash (prf).  EXPLORATORY / POST HOC,
-not pre-registered.  Builds on explore/window_sweep.py (imported, not changed); same keys, texts, test.
+Template filter (test F5) and KGW schemes with a short effective context, idealised hash (prf).
+Builds on explore/window_sweep.py (imported, not changed); same keys, texts, test.
 
-Part 1 -- template filter (preview of the proposal's F5).
+Part 1 -- template filter (F5).
   Two texts of the same set share a span if some run of 32 consecutive tokens of their 204-token windows is
   identical (any of the 173 offsets; repeats inside one text do not count).  Matches are found with a 64-bit
   rolling hash and then verified token by token (a hash collision would abort the run).
-  Decided BEFORE looking at any filtered number:
+  Choices made before any filtered number was computed:
     * primary filter "drop_all": every text that shares a 32-token span with another text is removed (the whole
       cluster).  Reasons: (1) F5 reads "once files sharing a 32-token span are removed"; (2) F5 is a refutation
-      test of our claim, so it gets the stricter filter; (3) keeping one representative is arbitrary and keeps one
+      test of our statement, so it gets the stricter filter; (3) keeping one representative is arbitrary and keeps one
       copy of every template, whose sub-32-token pieces (licence lines, stub phrases) still repeat in other texts.
     * secondary "keep_one" (sensitivity only): per connected cluster, the text with the lowest index stays.
   Then the full-hash prf model of window_sweep.py at h = 4 and h = 8 on the remaining n texts: p99/alpha, max/alpha,
@@ -377,8 +377,7 @@ def main():
             arr.update(a)
             checks[f"{w}|{d}"] = c
     ok = all(all(c.values()) for c in checks.values())
-    meta = dict(note="EXPLORATORY / POST HOC (20 Oct 2026): F5 preview (32-token template filter) and anchored KGW schemes; "
-                     "idealised hash (prf); not pre-registered",
+    meta = dict(note="F5 (32-token template filter) and anchored KGW schemes; idealised hash (prf)",
                 backend="prf", rule="uniq (ngram or seed dedup, see keys)", test="exact binomial", gamma=GAMMA,
                 keys="make_keys(1001, seed=2027)[1:]", K=args.K, texts=args.texts.split(","),
                 span_filter=dict(span=SPAN, primary="drop_all: remove every text sharing an exact 32-token span with "

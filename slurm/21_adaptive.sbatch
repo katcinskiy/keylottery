@@ -4,12 +4,11 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=48G
 #SBATCH --time=08:00:00
-#SBATCH --account=mladen
 #SBATCH --partition=gpu
 #SBATCH --qos=normal
 #SBATCH --gres=shard:6
 #SBATCH --array=0-5
-# PREREGISTRATION.md 12a. Tasks 0-2: delta = 1 (texts of 11a); tasks 3-5: delta = 2 (generated here, same keys and prompts).
+# Tasks 0-2: delta = 1 (texts of 16_gen_power); tasks 3-5: delta = 2 (generated here, same keys and prompts).
 source slurm/env.sh
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 i=$((SLURM_ARRAY_TASK_ID % 3)); dl=$((SLURM_ARRAY_TASK_ID / 3 + 1)); N=${KL_N_PROMPTS:-200}

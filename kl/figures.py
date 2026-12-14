@@ -27,7 +27,7 @@ def load(results, name):
 
 
 def find(results, prefix):
-    """Untagged main run for a prefix, e.g. null_h1_lefthash_K1000.npz (not ..._K10_lab4keys.npz); largest K wins."""
+    """Untagged main run for a prefix, e.g. null_h1_lefthash_K1000.npz (not ..._K10_pilotkeys.npz); largest K wins."""
     import re
     pat = re.compile(rf"^{re.escape(prefix)}(?:[A-Za-z0-9]*_)?K?(\d+)\.npz$")
     c = [(int(m.group(1)), f) for f in os.listdir(results) if (m := pat.match(f))]

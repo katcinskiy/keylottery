@@ -1,5 +1,5 @@
 """
-Key-screening follow-up (CLAUDE.md Section 9): 1000 FRESH keys scored on the reference texts (screening), the old
+Key-screening run: 1000 fresh keys scored on the reference texts (screening), the old
 eval texts E1 and the new far-away texts E2.
   python -m kl.run_screen --workers 32
 Writes results/screen_h1_lefthash_K1000.npz (+ .json).
@@ -23,8 +23,8 @@ EPS_SCREEN = [0.01]
 def fresh_keys(n=1000):
     keys = make_keys(n + 1, seed=SCREEN_SEED)[1:]           # drop transformers' default key
     old = set(make_keys(1000).tolist())
-    if os.path.exists("lab4_keys.json"):
-        old |= set(json.load(open("lab4_keys.json")))
+    if os.path.exists("pilot_keys.json"):
+        old |= set(json.load(open("pilot_keys.json")))
     assert not (set(keys.tolist()) & old), "fresh keys overlap the keys used before"
     return keys
 
@@ -41,7 +41,7 @@ def main():
         ev, ref = load_source(d)
         sets[f"{d}/ref"], sets[f"{d}/eval"], sets[f"{d}/e2"] = ref, ev, load_e2(d)
         print(f"{d}: ref {ref.shape} eval {ev.shape} e2 {sets[f'{d}/e2'].shape}", flush=True)
-        assert len(sets[f"{d}/e2"]) == 6000, f"E2 for {d} has {len(sets[f'{d}/e2'])} texts, pre-registered 6000"
+        assert len(sets[f"{d}/e2"]) == 6000, f"E2 for {d} has {len(sets[f'{d}/e2'])} texts, expected 6000"
     keys = fresh_keys(args.keys)
     ts = ns.TextSets(sets, 1)
     eval_sets = [f"{d}/{p}" for p in ("eval", "e2") for d in DOMAINS]

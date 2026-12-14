@@ -1,8 +1,8 @@
 """
 Human-written text (the null) and prompts for generation.
 
-Same sources, filters and order as Lab 04 (data.py there), so the first 2,000 evaluation texts of each
-source are exactly the Lab 04 texts. Each source is split into
+Same sources, filters and order as in our pilot study, so the first 2,000 evaluation texts of each
+source are exactly the pilot texts. Each source is split into
   eval: the first N_EVAL qualifying documents  (used to measure false positives)
   ref:  the next  N_REF  qualifying documents  (the provider's "public" reference text: tuple
         frequencies for masking, and per-key calibration)

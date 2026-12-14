@@ -1,7 +1,7 @@
 #!/bin/bash
-# run on the titan login node: only submits jobs (no compute here)
+# run on the login node: only submits jobs (no compute here)
 set -euo pipefail
-cd "$HOME/keylottery"
+cd "${KL_DIR:-$HOME/keylottery}"
 mkdir -p logs
 j1=$(sbatch --parsable slurm/01_data.sbatch)
 j2=$(sbatch --parsable --dependency=afterok:$j1 slurm/02_null.sbatch)

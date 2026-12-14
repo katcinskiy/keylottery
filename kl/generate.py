@@ -1,7 +1,7 @@
 """
 Watermarked text for the power side: OPT-1.3B with transformers' KGW processor (lefthash, h = 1,
 gamma = 0.25), green lists computed on the CPU so they match our CPU colours exactly (torch.randperm
-differs between CUDA and CPU for the same seed; see Lab 04).
+differs between CUDA and CPU for the same seed).
 
   python -m kl.generate --n_keys 5 --deltas 0 1 2 --n_prompts 400
 Writes data/generated.npz: ids (rows, prompt_len + 200), delta, key, prompt_idx.
@@ -22,7 +22,7 @@ MODEL = "facebook/opt-1.3b"
 
 
 class CPUGreenListWatermark(WatermarkLogitsProcessor):
-    """transformers' KGW processor with the green lists computed on the CPU (as in Lab 04).
+    """transformers' KGW processor with the green lists computed on the CPU.
     cache=True memoises the green list per previous token: with lefthash and context width 1 the list depends only
     on (key, previous token), so the output is identical and generation is several times faster."""
 

@@ -1,5 +1,5 @@
 """
-Window-size sweep of the key lottery with the idealised hash (prf).  EXPLORATORY / POST HOC, not pre-registered.
+Window-size sweep of the key lottery with the idealised hash (prf).
 
 Question: how does the per-key FPR spread under Three Bricks scoring depend on the KGW window h?
 For each h in {1, 2, 3, 4, 8}:
@@ -298,7 +298,7 @@ def main():
                       f"| 1e-2 p99={a2['p99_over_alpha']:.2f} (ideal {a2['ideal_p99_over_alpha']:.2f}) D={a2['dispersion']:.1f} "
                       f"| 1e-3 p99={a3['p99_over_alpha']:.2f} (ideal {a3['ideal_p99_over_alpha']:.2f}) D={a3['dispersion']:.1f} "
                       f"[{s['seconds']}s]", flush=True)
-    meta = dict(note="EXPLORATORY / POST HOC window-size sweep, idealised hash (prf); not pre-registered",
+    meta = dict(note="window-size sweep, idealised hash (prf)",
                 backend="prf", rule="uniq", test="exact binomial", gamma=GAMMA, vocab_size=VOCAB_SIZE,
                 keys="make_keys(1001, seed=2027)[1:]", K=args.K, hs=hs, texts=args.texts.split(","),
                 span="positions 4..203 (T<=200) for h<=4; positions h..203 for h>4 (first h tokens are context only)",

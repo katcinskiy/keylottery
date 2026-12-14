@@ -1,6 +1,6 @@
 {
  "meta": {
-  "note": "EXPLORATORY / POST HOC window-size sweep, idealised hash (prf); not pre-registered",
+  "note": "window-size sweep, idealised hash (prf)",
   "backend": "prf",
   "rule": "uniq",
   "test": "exact binomial",

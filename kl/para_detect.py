@@ -1,5 +1,5 @@
 """
-Detection after the paraphrase attack (PREREGISTRATION.md 12a): rule uniq, h = 1, exact binomial test.
+Detection after the paraphrase attack (attack A4 of the paper): rule uniq, h = 1, exact binomial test.
 
   python -m kl.para_detect --gen data/gen_power_0.npz --para data/para_d1_0 --out results/adaptive_d1_0.json
 For every key: TPR with no attack, after the vanilla paraphrase and after the adaptive paraphrase, on the same texts.

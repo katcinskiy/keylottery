@@ -1,11 +1,11 @@
 """
-Independent cross-check of the per-text z (CLAUDE.md, Section 6). Imports nothing from kl/:
+Independent cross-check of the per-text z. Imports nothing from kl/:
 green lists come from transformers' WatermarkLogitsProcessor at every position, repeated tuples are
 removed with a Python set, z is computed in plain Python. Compares with the per-text z that run_null
 saved for its first 10 keys (results/null_h1_lefthash_K*_z.npz).
 
   python -m tests.crosscheck_bruteforce --set code --n 300 --runs results/null_h1_lefthash_K1000_z.npz:0,1,2 \
-         results/null_h1_lefthash_K10_lab4keys_z.npz:3,6
+         results/null_h1_lefthash_K10_pilotkeys_z.npz:3,6
 Writes results/crosscheck.json.
 """
 import argparse

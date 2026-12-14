@@ -1,15 +1,14 @@
-# Allowlist: only code, tests, Slurm scripts, the proposal, the pre-registration and small result tables are published.
-# Data (token ids, reproducible with kl/data.py), large arrays (.npz), course material and working notes stay local.
+# Allowlist: only code, tests, Slurm scripts, the paper and small result tables are published.
+# Data (token ids, rebuilt by kl/data.py and kl/data_e2.py) and large arrays (.npz) stay local.
 /*
 !/.gitignore
 !/README.md
-!/PREREGISTRATION.md
-!/lab4_keys.json
+!/requirements.txt
+!/pilot_keys.json
 !/kl/
 !/tests/
 !/slurm/
 !/explore/
-!/proposal/
 !/results/
 !/report/
 !/paper/
@@ -19,18 +18,15 @@ __pycache__/
 .DS_Store
 *.npz
 
-/proposal/archive_*/
-/proposal/*.aux
-/proposal/*.log
-/proposal/*.fdb_latexmk
-/proposal/*.fls
-/proposal/*.blg
-/proposal/*.out
-/proposal/*.bbl
-
+# local working files
 /report/*.md
 /report/*.ipynb
 /report/*.txt
+/report/pitch/
+/report/fig/fig6_*
+/explore/fig_screening.py
+*_staleE2*
+/results/audit_smoke/
 
 /paper/*.aux
 /paper/*.log
@@ -40,6 +36,5 @@ __pycache__/
 /paper/*.nav
 /paper/*.snm
 /paper/*.toc
-/results/audit_smoke/
 /paper/*.fdb_latexmk
 /paper/*.fls

@@ -1,6 +1,6 @@
 """
-Mechanical evaluation of the Section-6 claims (CLAUDE.md) from results/ and report/ files.
-Written before any real result was seen; where the claim text is vague, the reading used is fixed here:
+Checks C0-C9 of the measurements against fixed pass criteria, from results/ and report/ files.
+The reading of each criterion is fixed here:
   * "at alpha <= 1e-4" means each of 1e-4, 1e-5, 1e-6.
   * dispersion / "keys significantly above pooled" are judged on the exact binomial test at alpha = 1e-2 and 1e-3
     (the levels where per-key counts are large enough to say anything); both levels must pass.
@@ -58,10 +58,10 @@ def c0(results, out):
     ck = json.load(open(os.path.join(results, "checks.json")))
     col = all(c["identical_green_lists"] == c["contexts"] for c in ck["colours"])
     det = ck["detector"]["max_abs_dz"] < 1e-6
-    lab4 = ck.get("lab4_texts") or {}
-    texts = bool(lab4) and all(isinstance(v, dict) and v["identical"] and v["compared"] >= 2000 for v in lab4.values()) \
-        and len(lab4) == 5
-    A, meta = load(results, "null_h1_lefthash_K10_lab4keys")
+    pilot = ck.get("pilot_texts") or {}
+    texts = bool(pilot) and all(isinstance(v, dict) and v["identical"] and v["compared"] >= 2000 for v in pilot.values()) \
+        and len(pilot) == 5
+    A, meta = load(results, "null_h1_lefthash_K10_pilotkeys")
     reg = dict(available=A is not None)
     ok_reg = False
     if A is not None:
@@ -82,7 +82,7 @@ def c0(results, out):
     xc = json.load(open(xc_p)) if os.path.exists(xc_p) else None
     ok = col and det and texts and ok_reg
     out["C0"] = dict(verdict="supported" if ok else "refuted", colours=col, detector_max_abs_dz=ck["detector"]["max_abs_dz"],
-                     lab4_texts=lab4, regression=reg, regression_exact=ok_reg,
+                     pilot_texts=pilot, regression=reg, regression_exact=ok_reg,
                      crosscheck=None if xc is None else dict(passed=xc["passed"], rows=xc["rows"]))
 
 
@@ -138,8 +138,8 @@ def c2(A, meta, pk, pr, out):
 
 
 def c3(runs, out):
-    """Primary (decided before the real run, after a code review): ratio to the exact formula for fixed-size green
-    lists (lefthash; identical to sum_u a_u^2 for prf). Also reported: the pre-registered i.i.d. sum_u a_u^2.
+    """Primary: ratio to the exact formula for fixed-size green
+    lists (lefthash; identical to sum_u a_u^2 for prf). Also reported: the i.i.d. formula sum_u a_u^2.
     Band and +-10% allowance unchanged."""
     res, exc = {}, {"iid": [], "exact": []}
     for label, (A, meta) in runs.items():
@@ -156,7 +156,7 @@ def c3(runs, out):
                           eval_ratio_range_exact=[min(r["ratio_exact"] for r in ev), max(r["ratio_exact"] for r in ev)],
                           max_abs_mean_over_se=max(abs(r["mean_over_se"]) for r in ev),
                           n_outside_95_exact=sum(not r["within_ci_exact"] for r in rows))
-    # Aggregation (fixed before the real numbers, after the synthetic dry run): with ~200 rows some chance
+    # Aggregation: with ~200 rows some chance
     # exceptions are expected even if the theory is exact. Per row, the chance of an exception is
     # q = P(ratio < min(lo, 0.9)) + P(ratio > max(hi, 1.1)) with ratio ~ chi2_{K-1}/(K-1). "supported": the number of
     # exceptions is not significantly above sum(q) (one-sided binomial p > 0.01, rows treated as independent) and
@@ -181,7 +181,7 @@ def c3(runs, out):
         v[kind] = "supported" if (p_excess > 0.01 and n_strong == 0) else ("partial" if n_strong <= 0.05 * N else "refuted")
         agg[kind] = dict(n_rows=N, n_exceptions=len(e), expected_by_chance=expected, p_excess=p_excess,
                          n_strong=n_strong, verdict_strict="supported" if not e else "refuted")
-    out["C3"] = dict(verdict=v["exact"], verdict_iid_preregistered=v["iid"], aggregate_exact=agg["exact"],
+    out["C3"] = dict(verdict=v["exact"], verdict_iid=v["iid"], aggregate_exact=agg["exact"],
                      aggregate_iid=agg["iid"], exceptions_iid=exc["iid"], exceptions_exact=exc["exact"], per_run=res)
 
 

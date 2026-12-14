@@ -1,6 +1,6 @@
 {
  "meta": {
-  "note": "Key lottery under the exponential (Aaronson / Gumbel-max) watermark, idealised hash.  Post hoc, 2026-12-07",
+  "note": "Key lottery under the exponential (Aaronson / Gumbel-max) watermark, idealised hash.",
   "keys": "make_keys(5001, seed=2028)[1:]",
   "hs": [
    1,

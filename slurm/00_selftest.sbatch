@@ -4,7 +4,6 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=16G
 #SBATCH --time=00:45:00
-#SBATCH --account=mladen
 #SBATCH --partition=cpu
 source slurm/env.sh
 # synthetic unit tests: Var formula / predictor / masking (prf), exact Var for fixed-size green lists (lefthash),

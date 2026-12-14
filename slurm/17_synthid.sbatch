@@ -4,7 +4,6 @@
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=6G
 #SBATCH --time=00:40:00
-#SBATCH --account=mladen
 #SBATCH --partition=cpu
 #SBATCH --array=0-9
 # SynthID-Text null + F5, one (text set, domain) per task; merge with --merge afterwards

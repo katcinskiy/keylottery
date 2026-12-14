@@ -1,50 +1,110 @@
-# Key lottery: per-key false positives of LLM text watermarks
+# Audit the Deployed Key, Not the Scheme
 
-Course project for ML8502 Machine Learning Security (MBZUAI, Fall 2026). Proposal: [`proposal/proposal.pdf`](proposal/proposal.pdf).
+Code and results of the paper **"Audit the Deployed Key, Not the Scheme: Per-Key False Positives of LLM Text
+Watermarks"** ([PDF](paper/main.pdf)).
 
-The false-positive promise of keyed LLM watermarks (KGW and relatives) holds over a *random* key. A deployed detector
-uses *one* key, and under it the false-positive rate on human text is a lottery: with Three Bricks scoring
-(each (context, token) pair counted once, exact binomial test), window h = 1 and the OPT tokenizer, the FPR averaged
-over 1000 keys stays below the promised alpha = 1e-3, but the 1-in-100 key flags 2.7–3.0x the promised rate on
-English text, 5.7x on code and 9.9x on Russian Wikipedia. The project explains this exactly (variance over keys of the
-corpus-mean z), predicts a key's FPR from public text, and tests an audit that deploys only keys that pass, together
-with an adaptive attack on that audit.
+Keyed watermarks for large language models (KGW, SynthID-Text, the exponential scheme) promise a false-positive
+rate α on human text *on average over a random secret key*. A deployed detector uses one key, and its rate can be far
+from α. With a one-token window and the OPT tokenizer, the 1-in-100 key flags 2.7–3.0 times the promised rate on
+English text, 5.7 times on code and 9.9 times on Russian Wikipedia at α = 10⁻³. We call this spread the
+*key lottery*. This repository contains
+
+- the measurement of the lottery for 1000 and 5000 keys on five domains of human text,
+- the formula for the variance over keys of the mean detection score, and its numerical check,
+- the audit, which predicts the false-positive rate of a key from public text, and the rule that deploys only the
+  keys that pass it,
+- the attacks on audited keys: text from a domain that the audit did not cover, stolen colours, selection with the
+  public audit rule, and adaptive paraphrasing.
 
 ## Layout
 
-| path | what |
+| Path | Content |
 |---|---|
-| `kl/` | library: keys and green lists (`common.py`, exact transformers `lefthash` colours and an idealised hash), human-text data (`data.py`, `data_e2.py`), null statistics, predictor and variance theory (`nullstats.py`), generation with OPT-1.3B (`generate.py`), power (`power.py`), checks against transformers (`checks.py`), claim verdicts (`claims.py`), key screening (`screening.py`), tables and figures |
-| `tests/` | synthetic tests of the variance formula, predictor and masking; brute-force cross-check against transformers |
-| `slurm/` | the Slurm jobs that produced every result (`submit.sh` chains data → null ∥ generation → power) |
-| `explore/` | post-hoc analyses and figure scripts (key pools, window-size sweep, pitch/proposal figures) |
-| `results/`, `report/` | result summaries (JSON/CSV) and figures; large per-key arrays (`.npz`) are not in the repository |
-| `proposal/` | the proposal (LaTeX source, figures, PDF; ICML 2026 template) |
-| `paper/` | the final report and the talk (LaTeX sources, figures) |
-| `PREREGISTRATION.md` | claims and pass/fail criteria, written before the runs |
+| `kl/` | Library and main pipeline: keys and green lists (`common.py`), human text (`data.py`, `data_e2.py`), per-key statistics, variance formula and prediction of the false-positive rate (`nullstats.py`), audit (`audit.py`, `audit_analyze.py`), key screening (`run_screen.py`, `screening.py`), generation and detection of watermarked text (`generate.py`, `power.py`), paraphrase attack (`paraphrase.py`, `para_detect.py`), checks against transformers (`checks.py`), tables and checks (`analyze.py`, `claims.py`, `figures.py`) |
+| `explore/` | Further experiments (window size, other schemes, key pools, several providers, detection cost) and the figure scripts of the paper and of the talk |
+| `slurm/` | The Slurm jobs of the runs |
+| `tests/` | Tests on synthetic data and a brute-force cross-check against transformers |
+| `results/` | Result summaries (JSON) |
+| `report/` | Tables and checks computed from the results (JSON, CSV) and diagnostic figures |
+| `paper/` | LaTeX sources and PDF of the paper and of the talk |
 
-## Reproduce
+## Setup
 
-Environment: Python 3.12, PyTorch 2.11, transformers 5.7, datasets; numpy, scipy and matplotlib for the analysis.
+Tested with Python 3.12, PyTorch 2.11 and transformers 5.7.
 
-- Everything runs as Slurm jobs; `slurm/env.sh` sets the Python path and caches (adjust `KL_PY`, `KL_HF_HOME` and the
-  `#SBATCH` account/partition lines for your cluster). Then `bash slurm/submit.sh`.
-- Human texts (C4 realnewslike, Wikipedia 20231101 en/ru, codeparrot-clean-valid) are streamed from Hugging Face by
-  `kl/data.py` and `kl/data_e2.py`; they are not included here.
-- Green lists must be computed on the CPU: CUDA and CPU `torch.randperm` differ for the same seed.
-- Synthetic tests: `python -m pytest tests/test_nullstats.py`.
-- Figures: `python -m kl.figures --results results --out report/fig`, `python explore/proposal_figs.py`.
+```bash
+pip install -r requirements.txt
+```
 
-Verdicts of the pre-registered claims: `report/claims.json` (C0–C9), `report/screening.json` (S1–S7) and
-`report/audit.json` (final experiments F1, F2, F4: `kl/audit.py`, `kl/audit_analyze.py`, `slurm/14_audit.sbatch`).
-Direct detection cost of audited keys: `explore/select_power_keys.py`, `slurm/16_gen_power.sbatch`, `results/power_final_*.json`.
+- The human texts (C4 `realnewslike`, Wikipedia `20231101.en` and `20231101.ru`, `codeparrot-clean-valid`) are streamed
+  from Hugging Face by `kl/data.py` and `kl/data_e2.py`. Token ids and per-key arrays (`data/`, `*.npz`) are not in the
+  repository; the scripts rebuild them.
+- Watermarked text is generated by `facebook/opt-1.3b`. The paraphrase attack uses `meta-llama/Llama-2-7b-chat-hf`
+  with the adapter `DDiaa/WM-Removal-KGW-Llama-2-7B` of Diaa et al. (2025).
+- Green lists are computed on the CPU: `torch.randperm` gives different permutations on CUDA and on the CPU for the
+  same seed.
 
-### Additions for the final report (Dec 2026)
-- `kl/audit.py`, `kl/audit_analyze.py`: 5000-key audit run and verdicts F1, F2, F4 (`report/audit.json`).
-- `explore/synthid_null.py`: SynthID-Text null and F5; `explore/gamma_sweep.py`: green-list fraction;
-  `explore/aaronson_null.py`: null of the exponential (Aaronson/Gumbel) scheme;
-  `explore/many_providers.py`: several detectors on one text; `explore/power_final.py`: measured detection cost.
-- `kl/paraphrase.py`, `kl/para_detect.py`, `explore/adaptive_final.py`, `slurm/21_adaptive.sbatch`,
-  `slurm/21b_adaptive_merge.sbatch`: adaptive paraphrase attack (released KGW paraphraser of Diaa et al., 2025) on
-  audited and random keys (`results/adaptive_final.json`, `results/adaptive_d*_*.json`).
-- `explore/final_figs.py`, `explore/pareto_final.py`: figures of `paper/main.tex` (report) and `paper/slides.tex` (talk).
+## Where the results of the paper come from
+
+All commands are run from the root of the repository. The number in the third column is the job in `slurm/`.
+
+| Paper | Code | Job | Output |
+|---|---|---|---|
+| Figure 1 | `explore/teaser_data.py` | – | `results/teaser_news.json` |
+| Figure 2 and Section 5.2: 1000 fresh keys on unseen text, masking | `kl/data_e2.py`, `kl/run_screen.py` | 07, 08 | `results/screen_h1_lefthash_K1000.json` |
+| Section 5.2: check of Proposition 3.3, fixed green list, per-key calibration | `kl/data.py`, `kl/run_null.py`, `kl/analyze.py`, `kl/claims.py` | 01, 02, 06 | `results/null_*.json`, `report/claims.json` (C3), `report/*_theory.csv`, `report/*_calibration.csv` |
+| Section 5.2: unwatermarked model text | `kl/generate.py`, `kl/power.py` | 03, 04 | `results/null_opt0_h1_lefthash_K1000.json` |
+| Table 1: window size, SelfHash, MinHash; Appendix D: near-duplicate texts | `explore/window_sweep.py`, `explore/window_sweep_f5.py` | – | `results/window_sweep_prf.json`, `results/window_sweep_f5_prf.json` |
+| Table 1: SynthID-Text, exponential scheme | `explore/synthid_null.py`, `explore/aaronson_null.py` | 17, 17b, 20, 20b | `results/synthid_null.json`, `results/aaronson_null.json` |
+| Figures 3 and 4, Section 5.4: audit and deployment; attacks A2 and A3 | `kl/audit.py`, `kl/audit_analyze.py` | 14, 15 | `results/audit/`, `report/audit.json` |
+| Table 2 and Figure 5: baselines and detection cost | `explore/select_power_keys.py`, `kl/generate.py`, `kl/power.py`, `explore/power_final.py`, `explore/key_pool.py`, `explore/key_pool_exact.py`, `explore/key_pool_lefthash.py`, `kl/screening.py` | 16, 09, 10 | `results/power_final*.json`, `results/key_pool_*.json`, `report/screening.json` |
+| Attack A1: uncovered domain | `kl/screening.py` | 10 | `report/screening.json` (S4) |
+| Attack A4 and Table 3: adaptive paraphrasing | `kl/paraphrase.py`, `kl/para_detect.py`, `explore/adaptive_final.py` | 21, 21b | `results/adaptive_final.json` |
+| Appendix D: green-list fraction | `explore/gamma_sweep.py` | 18 | `results/gamma_sweep.json` |
+| Appendix D: several providers | `explore/many_providers.py` | 19 | `results/many_providers.json` |
+| All figures of the paper | `explore/paper_figs.py` | – | `paper/figs/` |
+
+The keys come from `kl.common.make_keys`: 1000 keys with seed 2026 (`results/null_*`), 1000 fresh keys with seed 2027
+(`results/screen_*`, the window sweeps) and 5000 fresh keys with seed 2028 (`results/audit/` and the runs that build on
+it). `pilot_keys.json` holds the ten keys of our pilot study; they are excluded from the fresh keys and serve for a
+regression check.
+
+`report/claims.json` (C0–C9), `report/screening.json` (S1–S7) and `report/audit.json` (F1, F2, F4) store, for each
+check, the measured numbers, the criterion and the outcome.
+
+## Running
+
+The jobs are written for a Slurm cluster. `slurm/env.sh` is sourced by every job; it reads
+
+- `KL_DIR`: the checkout (default `$HOME/keylottery`),
+- `KL_PY`: the Python interpreter (default `python`),
+- `KL_HF_HOME`: the Hugging Face cache (default `$HOME/hf_cache`).
+
+The `#SBATCH` lines carry the partitions and GPU requests of our cluster and must be adapted; the account is read
+from the environment variable `SBATCH_ACCOUNT`.
+`bash slurm/submit.sh` chains the first jobs (data, per-key statistics, generation, detection); the other jobs are
+submitted by hand, in the order of their numbers.
+
+## Tests
+
+```bash
+python -m pytest tests
+```
+
+This runs the two unit tests: `tests/test_nullstats.py` (per-key statistics, variance formula and prediction on
+synthetic text) and `tests/test_generate_cache.py` (cached green lists during generation). In addition,
+`python -m tests.test_exact_var` prints the comparison of the variance formula for green lists of fixed size with the
+measured variance, `python -m tests.pipeline_synth` runs the pipeline end to end on synthetic data, and
+`python -m tests.crosscheck_bruteforce` compares our detector scores with a brute-force computation based on
+transformers (it needs the data).
+
+## Citation
+
+```bibtex
+@misc{yukhimchuk2026audit,
+  title  = {Audit the Deployed Key, Not the Scheme: Per-Key False Positives of {LLM} Text Watermarks},
+  author = {Yukhimchuk, Alexander},
+  year   = {2026},
+  note   = {Preprint}
+}
+```

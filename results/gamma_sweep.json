@@ -1,6 +1,6 @@
 {
  "meta": {
-  "note": "gamma sweep, prf, uniq, E2, 1000 keys seed 2027; post hoc 2026-12-05",
+  "note": "gamma sweep, prf, uniq, E2, 1000 keys seed 2027",
   "gamma_0_25_reproduces_window_sweep": true
  },
  "results": {

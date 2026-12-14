@@ -24329,7 +24329,7 @@
    "h": 1
   }
  },
- "null_h1_lefthash_K10_lab4keys": {
+ "null_h1_lefthash_K10_pilotkeys": {
   "theory": [
    {
     "set": "news/eval",
@@ -68548,29 +68548,29 @@
    "max_abs_dz": 0.0,
    "mean_z": 0.45887107848138203
   },
-  "lab4_texts": {
+  "pilot_texts": {
    "news": {
-    "lab4": 2100,
+    "pilot": 2100,
     "compared": 2100,
     "identical": true
    },
    "wiki_en": {
-    "lab4": 2000,
+    "pilot": 2000,
     "compared": 2000,
     "identical": true
    },
    "lists": {
-    "lab4": 2000,
+    "pilot": 2000,
     "compared": 2000,
     "identical": true
    },
    "code": {
-    "lab4": 2000,
+    "pilot": 2000,
     "compared": 2000,
     "identical": true
    },
    "wiki_ru": {
-    "lab4": 2000,
+    "pilot": 2000,
     "compared": 2000,
     "identical": true
    }

@@ -1,5 +1,5 @@
 """
-Fresh evaluation texts E2 for the key-screening follow-up (CLAUDE.md Section 9): 6000 texts per source from far-away
+Unseen evaluation texts E2: 6000 texts per source from far-away
 parts of the same sources, with the same filters, tokenizer and 204-token window as kl.data.
   python -m kl.data_e2 [names...]     -> data/<name>_e2.npz (+ .json)
 """
@@ -31,13 +31,13 @@ def build_e2(name, tok, n=N_E2, out_dir="data"):
     from datasets import load_dataset
     ds_name, config, split, skip, max_scan = E2[name]
     field, keep = SOURCES[name][3], SOURCES[name][4]
-    # skip by iterating: IterableDataset.skip(N) on titan skipped only ~1000 records (CLAUDE.md Section 9a)
+    # skip by iterating: IterableDataset.skip(N) skipped only ~1000 records in our runs
     it, t0 = iter(load_dataset(ds_name, config, split=split, streaming=True)), time.time()
     for _ in range(skip):
         next(it)
     print(f"{name}: skipped {skip} records in {time.time() - t0:.0f}s", flush=True)
     # texts whose 204-token window also occurs in the main stream (eval + ref) are skipped: templated files (licence
-    # headers, stubs) repeat verbatim; the first fresh build had 142 such windows in code and 14 in wiki_ru (9a)
+    # headers, stubs) repeat verbatim; a build without this filter had 142 such windows in code and 14 in wiki_ru
     main_rows = {r.tobytes() for r in np.load(f"{out_dir}/{name}.npz")["ids"].astype(np.int32)}
     ids, meta, scanned, dropped = [], [], 0, 0
     for rec in it:
@@ -66,7 +66,7 @@ def build_e2(name, tok, n=N_E2, out_dir="data"):
 
 
 def check_fresh(name, out_dir="data"):
-    """E2 must not overlap the main stream data/<name>.npz (eval + ref) (CLAUDE.md 9a): no shared 204-token window,
+    """E2 must not overlap the main stream data/<name>.npz (eval + ref): no shared 204-token window,
     and no shared title/url, except for code, whose items are in-repo paths (setup.py, ...) that repeat across repos."""
     main = np.load(f"{out_dir}/{name}.npz")["ids"]
     e2 = np.load(f"{out_dir}/{name}_e2.npz")["ids"]

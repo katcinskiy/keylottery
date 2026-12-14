@@ -1,5 +1,5 @@
 """
-Direct detection cost of the audit (PREREGISTRATION.md 11a, fixed before the runs).
+Direct detection cost of the audit (Section 5.4 of the paper).
 30 audited vs 30 random keys, OPT-1.3B, delta = 1, 400 prompts; rule uniq, exact test (tpr_bin).
 Delta_TPR = mean TPR(random) - mean TPR(audited) at alpha = 1e-3, rho in {0, 0.2}, 95% bootstrap CI over keys;
 also tightening to alpha/10 on the random keys.

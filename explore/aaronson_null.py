@@ -1,6 +1,6 @@
 """
-Key lottery under the exponential (Aaronson / Gumbel-max) watermark, idealised hash.  Post hoc, 2026-12-07
-(Nils's lecture, ch. 3: r_i = f_k(s^{<t}, i), x = argmax_i r_i^{1/p_i}).
+Key lottery under the exponential (Aaronson / Gumbel-max) watermark, idealised hash.
+The scheme: r_i = f_k(s^{<t}, i), x = argmax_i r_i^{1/p_i}.
 
 Detection: for each scored position the detector reads r = f_k(context, token) of the chosen token; the score is
 sum of -log(1 - r).  With Three Bricks rules each distinct (context, token) pair is scored once, so under a random

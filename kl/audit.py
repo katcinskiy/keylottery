@@ -1,10 +1,10 @@
 """
-Final experiments (PREREGISTRATION.md, section "Final experiments", fixed on 5 Dec 2026 before the runs):
+Audit run on 5000 fresh keys (Sections 4, 5.4 and 5.5 of the paper):
 the audit out of sample (F2), the defence on fresh keys (F1) and the attacks on audited keys (F4).
 
 Per key (exact transformers lefthash colours, h = 1, rule uniq, exact binomial test):
   * audit prediction F_hat_d(k, alpha): frequent pairs F_d = pairs shared by >= 2 texts of the first half of the public
-    reference set of domain d (R1); the average over texts uses the second half (R2) (Proposition 2 of the proposal);
+    reference set of domain d (R1); the average over texts uses the second half (R2) (Proposition 4.2 of the paper);
   * counted flags on R2 (same distribution as the audit, F from R1 only) and on the unseen texts E2;
   * flags of every text of the attack pool (E1 eval texts), packed bits, at alpha = 1e-2 and 1e-3 (attack A3, offline);
   * attack A2 (oracle stealing): the adversary knows the colours of the M most frequent pairs of the public reference
@@ -37,8 +37,8 @@ _G = {}
 def audit_keys(n=N_KEYS):
     keys = make_keys(n + 1, seed=AUDIT_SEED)[1:]
     old = set(make_keys(1000).tolist()) | set(make_keys(1001, seed=2027).tolist())
-    if os.path.exists("lab4_keys.json"):
-        old |= set(json.load(open("lab4_keys.json")))
+    if os.path.exists("pilot_keys.json"):
+        old |= set(json.load(open("pilot_keys.json")))
     assert not (set(keys.tolist()) & old), "audit keys overlap keys used before"
     return keys
 

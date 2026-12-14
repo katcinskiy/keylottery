@@ -1,5 +1,5 @@
 """
-Verdicts F1, F2, F4 for the final experiments (PREREGISTRATION.md section 11), written before the runs.
+Checks F1, F2, F4 of the audit run (kl.audit) against their pass criteria.
   python -m kl.audit_analyze [--dir results/audit]  -> report/audit.json + printed summary
 """
 import argparse

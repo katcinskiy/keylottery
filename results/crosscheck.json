@@ -46,7 +46,7 @@
    "mean_z_uniq": -0.3624060725694332
   },
   {
-   "run": "results/null_h1_lefthash_K10_lab4keys_z.npz",
+   "run": "results/null_h1_lefthash_K10_pilotkeys_z.npz",
    "key_index": 3,
    "key": 56731232,
    "set": "code",
@@ -61,7 +61,7 @@
    "mean_z_uniq": 0.3033278560803032
   },
   {
-   "run": "results/null_h1_lefthash_K10_lab4keys_z.npz",
+   "run": "results/null_h1_lefthash_K10_pilotkeys_z.npz",
    "key_index": 6,
    "key": 1003451251,
    "set": "code",

@@ -3,29 +3,29 @@
   "verdict": "supported",
   "colours": true,
   "detector_max_abs_dz": 0.0,
-  "lab4_texts": {
+  "pilot_texts": {
    "news": {
-    "lab4": 2100,
+    "pilot": 2100,
     "compared": 2100,
     "identical": true
    },
    "wiki_en": {
-    "lab4": 2000,
+    "pilot": 2000,
     "compared": 2000,
     "identical": true
    },
    "lists": {
-    "lab4": 2000,
+    "pilot": 2000,
     "compared": 2000,
     "identical": true
    },
    "code": {
-    "lab4": 2000,
+    "pilot": 2000,
     "compared": 2000,
     "identical": true
    },
    "wiki_ru": {
-    "lab4": 2000,
+    "pilot": 2000,
     "compared": 2000,
     "identical": true
    }
@@ -121,7 +121,7 @@
      "mean_z_uniq": -0.3624060725694332
     },
     {
-     "run": "results/null_h1_lefthash_K10_lab4keys_z.npz",
+     "run": "results/null_h1_lefthash_K10_pilotkeys_z.npz",
      "key_index": 3,
      "key": 56731232,
      "set": "code",
@@ -136,7 +136,7 @@
      "mean_z_uniq": 0.3033278560803032
     },
     {
-     "run": "results/null_h1_lefthash_K10_lab4keys_z.npz",
+     "run": "results/null_h1_lefthash_K10_pilotkeys_z.npz",
      "key_index": 6,
      "key": 1003451251,
      "set": "code",
@@ -427,7 +427,7 @@
  },
  "C3": {
   "verdict": "supported",
-  "verdict_iid_preregistered": "refuted",
+  "verdict_iid": "refuted",
   "aggregate_exact": {
    "n_rows": 210,
    "n_exceptions": 7,

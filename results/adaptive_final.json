@@ -1,5 +1,5 @@
 {
- "note": "Adaptive paraphrase attack, audited vs random keys (PREREGISTRATION.md 12a, fixed before the runs).",
+ "note": "Adaptive paraphrase attack, audited vs random keys (attack A4 of the paper).",
  "results": {
   "delta=1|none|alpha=0.001": {
    "tpr_random": 0.8656666666666667,

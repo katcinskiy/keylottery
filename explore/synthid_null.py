@@ -1,7 +1,6 @@
 """
 Key lottery under SynthID-Text scoring (idealised hash), and the F5 test at SynthID's window and at h = 4.
-Written 2026-12-05 after Nils's pitch question ("why only KGW, what about SynthID?"); F5 itself is pre-registered
-(proposal, section Falsification).  Not a reproduction of Google's detector: no Bayesian detector, no weights.
+Not a reproduction of Google's detector: no Bayesian detector, no weights.
 
 SynthID-Text detection as in transformers (SynthIDTextWatermarkLogitsProcessor / Detector, ngram_len = 5):
   * context of position p = the 4 previous tokens; g-values g_l(k, context, token) in {0,1}, one per tournament
@@ -15,12 +14,12 @@ Idealised colours: g_l = bit l of splitmix64(splitmix64(k ^ P_u) ^ Q_u) (same ke
 so the m layers are independent fair bits.  Depths m = 30 (Dathathri et al. 2024) and m = 9 (transformers example).
 Scored span: positions 4..203 of the 204-token windows (as KGW h = 4 in window_sweep.py).
 
-F5 (pre-registered): "at SynthID's window and at h = 4, the index of dispersion of per-key flags at alpha = 1e-2 is
+F5: "at SynthID's window and at h = 4, the index of dispersion of per-key flags at alpha = 1e-2 is
 <= 1.5 in every domain once files sharing a 32-token span are removed" -> then the lottery is a short-window and
 template effect.  Run here with 5000 keys (make_keys(5001, seed=2028)[1:], the final keys), E2 and E1, filter
 drop_all from explore/window_sweep_f5.py.
 
-  python explore/synthid_null.py [--check] [--K 5000]      (on titan through slurm/17_synthid.sbatch)
+  python explore/synthid_null.py [--check] [--K 5000]      (Slurm: slurm/17_synthid.sbatch)
 Outputs: results/synthid_null.json, results/synthid_null.npz
 """
 import argparse, json, os, sys, time

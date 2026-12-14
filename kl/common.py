@@ -18,7 +18,7 @@ import numpy as np
 
 VOCAB_SIZE = 50272          # OPT model.config.vocab_size (the tokenizer has 50265 entries)
 DEFAULT_KEY = 15485863      # transformers' default hashing_key
-START = 4                   # scored positions start here (4 context tokens, as in Lab 4)
+START = 4                   # scored positions start here (4 context tokens)
 WINDOW = 204                # 4 context tokens + 200 scored tokens
 GAMMA = 0.25
 DOMAINS = ["news", "wiki_en", "lists", "code", "wiki_ru"]

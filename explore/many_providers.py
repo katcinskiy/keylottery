@@ -1,11 +1,11 @@
 """
-"What if everybody watermarks?" (Nils, pitch).  A human text is checked by M providers, each with its own random
-key; it is falsely accused if any of them flags it.  Post hoc, 2026-12-05, from the per-text flags of the
+Several providers (Section 5.4 and Appendix D of the paper).  A human text is checked by M providers, each with its own random
+key; it is falsely accused if any of them flags it.  Computed from the per-text flags of the
 5000-key audit run (results/audit, pool bits: E1 texts, alpha in {1e-2, 1e-3}).
 For M in {1, 3, 10, 30}: 4000 random groups of M distinct keys, drawn from all keys and from audited keys
 (primary rule at the same alpha).  Union FPR of a group = share of texts flagged by at least one key of the group.
 Reference "ideal": every text has flag probability alpha_D under each key, independently across keys.
-  python explore/many_providers.py      (titan: slurm/19_many.sbatch)  -> results/many_providers.json
+  python explore/many_providers.py      (Slurm: slurm/19_many.sbatch)  -> results/many_providers.json
 """
 import json, os, sys
 import numpy as np

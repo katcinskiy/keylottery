@@ -116,5 +116,9 @@ def main():
     print(f"total {time.time() - t0:.1f}s")
 
 
+def test_nullstats():
+    main()          # entry point for pytest
+
+
 if __name__ == "__main__":
     main()

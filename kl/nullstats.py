@@ -78,7 +78,7 @@ class TextSets:
 
 def predicted_var(A, T, groups=None, vocab_size=VOCAB_SIZE):
     """Var over random colours of the set mean of z = sum_u A[x,u](g_u - gamma)/sqrt(T_x gamma(1-gamma)).
-    groups=None: i.i.d. Bernoulli(gamma) colours, Var = sum_u a_u^2 (the formula fixed before the runs).
+    groups=None: i.i.d. Bernoulli(gamma) colours, Var = sum_u a_u^2.
     groups = context id of every tuple (lefthash): tuples that share a context are coloured by one permutation,
     so exactly gamma*V of the V tokens are green (sampling without replacement) and
     Cov(g_u, g_v) = -gamma(1-gamma)/(V-1) within a context. Then

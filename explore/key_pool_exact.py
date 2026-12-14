@@ -1,5 +1,5 @@
 """Key pool (Aremu et al.) with the exact binomial per-key test at the Sidak level, from the per-text z saved by key_pool.py.
-Same test as every other point on slide 2. Run: uv run --with numpy,scipy python explore/key_pool_exact.py"""
+Same test as for the other methods of Table 2 of the paper. Run: uv run --with numpy,scipy python explore/key_pool_exact.py"""
 import json, numpy as np
 from scipy.stats import binom
 from kl.common import GAMMA, DOMAINS

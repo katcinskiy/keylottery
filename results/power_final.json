@@ -1,5 +1,5 @@
 {
- "note": "Direct detection cost of the audit (PREREGISTRATION.md 11a, fixed before the runs).",
+ "note": "Direct detection cost of the audit (Section 5.4 of the paper).",
  "results": {
   "rho=0.0": {
    "tpr_random": 0.8578333333333333,

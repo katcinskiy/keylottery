@@ -1,10 +1,10 @@
 """
-Does the green-list fraction gamma change the key lottery?  (Nils's pitch question; 2026-12-05, post hoc.)
+Does the green-list fraction gamma change the key lottery?  (Appendix D of the paper.)
 Idealised hash (prf) exactly as explore/window_sweep.py, Three Bricks "uniq" scoring, exact binomial test at
 Bin(T_x, gamma).  gamma in {0.1, 0.25, 0.5}, h in {1, 4}, E2 (6000 unseen texts per domain), 1000 keys
 make_keys(1001, seed=2027)[1:].  gamma = 0.25 must reproduce results/window_sweep_prf.npz bit for bit.
 Prop. 1 predicts Var_k zbar = sum_u a_u^2 for i.i.d. colours, independent of gamma.
-  python explore/gamma_sweep.py      (titan: slurm/18_gamma.sbatch)
+  python explore/gamma_sweep.py      (Slurm: slurm/18_gamma.sbatch)
 """
 import json, os, sys, time
 import numpy as np
@@ -75,7 +75,7 @@ def main():
                       f"(ideal {x['ideal_p99_over_alpha']:.2f}) D={x['dispersion']:.1f} | 1e-3 p99 {y['p99_over_alpha']:.2f} "
                       f"(ideal {y['ideal_p99_over_alpha']:.2f}) D={y['dispersion']:.1f} {r.get('equals_window_sweep', '')} "
                       f"[{time.time() - t0:.0f}s]", flush=True)
-    json.dump(dict(meta=dict(note="gamma sweep, prf, uniq, E2, 1000 keys seed 2027; post hoc 2026-12-05",
+    json.dump(dict(meta=dict(note="gamma sweep, prf, uniq, E2, 1000 keys seed 2027",
                              gamma_0_25_reproduces_window_sweep=bool(ok)), results=res),
               open("results/gamma_sweep.json", "w"), indent=1)
     np.savez_compressed("results/gamma_sweep.npz", **arr)

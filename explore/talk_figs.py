@@ -1,4 +1,4 @@
-# Talk version of the lottery figure (paper/slides.tex): same data as explore/proposal_figs.py, shorter axis labels.
+# Lottery figure of the talk (paper/slides.tex).
 #   uv run --no-project --with numpy,matplotlib python explore/talk_figs.py
 import json, numpy as np, matplotlib
 matplotlib.use("Agg")

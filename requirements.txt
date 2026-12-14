@@ -1,0 +1,8 @@
+# Tested with Python 3.12, PyTorch 2.11 and transformers 5.7.
+numpy
+scipy
+matplotlib
+torch
+transformers
+datasets
+pytest

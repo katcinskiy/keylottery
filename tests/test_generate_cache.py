@@ -1,6 +1,6 @@
 """
 The memoised green lists in kl.generate.CPUGreenListWatermark(cache=True) must give exactly the same logits as the
-uncached path (which matches transformers' processor, Lab 4 and kl.checks). CPU only, no model.
+uncached path (which matches transformers' processor and kl.checks). CPU only, no model.
   python -m tests.test_generate_cache
 """
 import torch
@@ -23,6 +23,10 @@ def main():
             assert torch.equal(a, b), (key, step)
         print(f"key {key}: identical over 30 steps, cache entries {len(cached._lists)}")
     print("cache test OK")
+
+
+def test_generate_cache():
+    main()          # entry point for pytest
 
 
 if __name__ == "__main__":

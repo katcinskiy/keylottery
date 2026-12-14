@@ -1,5 +1,5 @@
 """
-Paraphrase attack on watermarked OPT-1.3B text (PREREGISTRATION.md 12a).
+Paraphrase attack on watermarked OPT-1.3B text (attack A4 of the paper).
 
 Two paraphrasers with the same base model, prompt and sampling (the inference recipe of the model card):
   vanilla  : meta-llama/Llama-2-7b-chat-hf

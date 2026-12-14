@@ -1,4 +1,4 @@
-"""Keys for the direct detection-cost test (PREREGISTRATION.md 11a), fixed before any TPR of these keys is seen.
+"""Keys for the direct detection-cost test, drawn before any TPR of these keys is computed.
 From keys 0-2499 of the 5000-key audit run: 30 keys drawn uniformly from those that pass the primary audit at
 alpha = 1e-3 (F_hat_d <= alpha in all five domains), then 30 keys drawn uniformly from all 2500 (rng 11, audited first).
 Writes results/power_keys.json and three key files of 20 keys for the generation jobs."""
